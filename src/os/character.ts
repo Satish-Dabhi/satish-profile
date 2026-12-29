@@ -29,7 +29,7 @@ const POSES: Record<Pose, Joints> = {
     farHip: 32,
     farKnee: 50,
     nearArm: 52,
-    farArm: -48,
+    farArm: -38,
   },
   run2: {
     nearHip: 28,
@@ -84,7 +84,7 @@ const NECK = `<path d="M43 58H60V70Q52 77.500 43 70Z" fill="#b4682c" stroke="${L
 
 const collar = `<g fill="none" stroke-linecap="round"><path d="M41 69.500Q51.500 79 62 69.500" stroke="${LINE}" stroke-width="6"/><path d="M41 69.500Q51.500 79 62 69.500" stroke="#2b3152" stroke-width="3.400"/></g>`;
 
-const HEAD = 'transform="translate(-33 -30.500) scale(.165)" stroke-linejoin="round" stroke-linecap="round"';
+const HEAD = 'transform="translate(-2.700 -1.500) scale(.108)" stroke-linejoin="round" stroke-linecap="round"';
 /** Hair at the back of the neck, below the beanie. */
 const napeHair = `<path ${HEAD} d="M425 500Q400 560 352 552Q360 575 383 580Q368 594 346 588Q362 620 425 628Z" fill="${HAIR}" stroke="${LINE}" stroke-width="10"/>`;
 
@@ -94,7 +94,7 @@ const eye = (x: number, y: number, iris: number, white: string, lid: string) => 
 
 /** The head, in the portrait's own coordinates (1024 x 1024) and scaled down. */
 const head = (id: string) => `<g ${HEAD}>
-<path d="M405 430Q430 370 490 310Q540 282 600 290Q655 300 676 335Q694 375 692 430Q699 490 690 532Q675 600 625 640Q568 657 505 632Q430 590 410 510Z" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="12"/>
+<path d="M405 430Q430 370 490 310Q540 282 600 290Q655 300 676 335Q694 375 692 430Q699 490 690 532Q675 600 625 640Q568 657 505 632Q430 590 410 510Z" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="15"/>
 <path d="M412 452Q380 436 371 478Q372 517 412 518" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="11"/>
 <path d="M386 474Q398 470 401 492" fill="none" stroke="#8d4d1e" stroke-width="8"/>
 <path d="M406 425L428 412Q418 470 440 512Q478 532 490 562Q522 604 590 607Q652 602 691 528Q690 592 625 640Q568 657 505 632Q430 590 410 510Z" fill="${HAIR}" stroke="${LINE}" stroke-width="6"/>
@@ -108,7 +108,7 @@ ${eye(535, 403, 17, "M494 404Q520 380 562 385Q571 402 563 417Q528 424 494 404Z",
 <path d="M490 365Q508 336 584 342L582 366Q530 356 490 365ZM636 348Q668 346 688 362L686 384Q664 370 632 372Z" fill="${BROW}" stroke="${BROW}" stroke-width="5"/>
 <path d="M565 284Q500 292 462 335Q420 385 388 462Q414 442 438 408Q525 355 565 284Z" fill="${HAIR}" stroke="${LINE}" stroke-width="6"/>
 <path d="M505 322Q470 360 432 398" fill="none" stroke="#6d5442" stroke-width="7"/>
-<path d="M336 425Q325 305 345 268Q400 194 510 190Q600 191 652 245Q702 300 702 382Q701 420 693 442L689 398Q682 345 664 322Q622 287 555 289Q498 312 440 388Q396 430 381 480Q372 508 388 548Q350 522 341 465Z" fill="url(#${id}cap)" stroke="${LINE}" stroke-width="12"/>
+<path d="M336 425Q325 305 345 268Q400 194 510 190Q600 191 652 245Q702 300 702 382Q701 420 693 442L689 398Q682 345 664 322Q622 287 555 289Q498 312 440 388Q396 430 381 480Q372 508 388 548Q350 522 341 465Z" fill="url(#${id}cap)" stroke="${LINE}" stroke-width="15"/>
 <path d="M345 455Q356 335 478 262Q560 214 642 236Q655 268 651 303M566 226Q573 248 572 276" fill="none" stroke="${LINE}" stroke-width="7"/>
 <path d="M352 340Q362 285 405 248Q450 213 510 208M372 400Q405 330 490 280" fill="none" stroke="#77768c" stroke-width="8"/>
 </g>`;
@@ -117,7 +117,7 @@ ${eye(535, 403, 17, "M494 404Q520 380 562 385Q571 402 563 417Q528 424 494 404Z",
 export function drawSatish(pose: Pose = "stand", bare = false): string {
   const id = `ts${drawings++}`;
   const j = POSES[pose];
-  const shapes = [
+  const parts = [
     defs(id),
     arm(id, 68, j.farArm, true),
     leg(59, j.farHip, j.farKnee, true),
@@ -129,6 +129,8 @@ export function drawSatish(pose: Pose = "stand", bare = false): string {
     arm(id, 34, j.nearArm, false),
     head(id),
   ].join("");
+  // Fills the box from top to bottom, with the shoes staying on the ground line.
+  const shapes = `<g transform="translate(50 148.500) scale(1.130) translate(-50 -148.500)">${parts}</g>`;
   return bare
     ? shapes
     : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" width="100" height="150" aria-hidden="true">${shapes}</svg>`;
