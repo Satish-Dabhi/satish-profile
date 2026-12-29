@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Satish World</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{--paper:#fff6e5;--ink:#1d2033;--muted:#565a70;--accent:#c23b22;--on-accent:#fff;--line:#1d203333;--display:"Lilita One",sans-serif;--body:Nunito,sans-serif;--sky:#ffd9a8;--r:12px}
+html,body{height:100%}
+body{overflow:hidden;background:var(--sky);touch-action:none;user-select:none;-webkit-user-select:none}
+.p-dlg{touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.p-in h2,.p-in h3{font-weight:400}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;z-index:5;top:14px;left:14px;display:flex;gap:8px;font-weight:800;font-size:15px;pointer-events:none}
+#hud span{background:var(--ink);color:var(--paper);padding:5px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
+#start{position:fixed;inset:0;z-index:8;display:grid;place-content:center;justify-items:center;text-align:center;padding:70px 20px 24px;gap:14px;background:#ffd9a8f5}
+#start h1{font:400 clamp(48px,12vw,96px)/.9 var(--display)}
+#start p{max-width:38ch;font-size:17px;font-weight:600}
+#start .p-btn{min-height:54px;padding:10px 30px;font-size:18px}
+#start svg{width:auto;height:min(24vh,170px)}
+@media(max-height:480px){#start svg{display:none}#start h1{font-size:44px}}
+#pad{position:fixed;z-index:6;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:end;padding:0 max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none}
+@media(pointer:coarse){#pad{display:flex}}
+#pad div{display:flex;gap:12px}
+#pad button{pointer-events:auto;width:70px;height:70px;padding:0;border:3px solid var(--ink);border-radius:20px;background:var(--paper);display:grid;place-items:center;touch-action:none}
+#pad button.on{background:var(--accent);color:var(--on-accent)}
+#pad .j{width:88px;height:88px;border-radius:50%}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Satish World, a platform game. Every project in the game is also listed under Quick view."></canvas>
+<div id="hud" aria-live="off"><span id="hp">Projects 0/10</span><span id="ht">Skills 0/18</span></div>
+<div id="pad" aria-label="Game controls"><div><button data-k="l" aria-label="Move left"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L9 15l10 10"/></svg></button><button data-k="r" aria-label="Move right"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5l10 10-10 10"/></svg></button></div><button class="j" data-k="j" aria-label="Jump"><svg width="36" height="36" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L15 9l10 10"/></svg></button></div>
+<section id="start"><div id="pic"></div><h1>Satish World</h1><p id="how"></p><button class="p-btn main" id="play">Play</button></section>
+<script src="../shared/gsap.min.js"></script><script src="../shared/ui.js"></script>
+<script>
+const {D, reduce} = P, $ = s => document.querySelector(s), cv = $('#c'), g = cv.getContext('2d'), I = '#1d2033';
+const coarse = matchMedia('(pointer:coarse)').matches;
+$('#pic').innerHTML = P.satish('jump');
+$('#how').textContent = coarse ? 'Use the buttons to run and jump. Hit the project blocks from below, and squash the bugs.' : 'Arrow keys to run, Space to jump. Hit the project blocks from below, and squash the bugs.';
+/* sprites */
+const spr = {}; for (const p of ['stand','run1','run2','jump']) { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(P.satish(p).replace('width="100" height="150"', 'width="300" height="450"')); spr[p] = i; }
+const pics = {}; D.projects.forEach(p => { const i = new Image(); i.src = P.img(p.image); pics[p.id] = i; });
+/* level: y is measured up from the ground */
+const Z = [['Full Stack','Full Stack Fields','#ffd9a8','#f2a65a','#4f9d69','#8a5a34'],['Frontend','Frontend Hills','#cfe6ff','#8fb8ea','#e07a5f','#8c4a3a'],['Mobile','Mobile Mesa','#ffd0c7','#f09a8b','#d99a2b','#8a5a1c'],['CMS','Liferay Keep','#d8efd9','#8cc5a0','#4a6fa5','#33466e']];
+const zones = [], ground = [], plats = [], blocks = [], coins = [], bugs = []; let x = 0;
+const seg = w => { ground.push({x, w}); x += w; }, gap = w => { x += w; };
+let ti = 0; const coin = (cx, y) => { if (ti < 18) coins.push({x:cx, y, t:D.about.technologies[ti++], got:0, s:1}); };
+Z.forEach(([cat, name], zi) => { const ps = D.projects.filter(p => p.category === cat), z = {x0:x, zi, name}; zones.push(z); const s0 = x;
+  seg(zi ? 420 : 640); coin(x-200, 70); coin(x-90, 70);
+  ps.forEach((p, i) => { const b0 = x; seg(430); blocks.push({x:b0+150, y:150, w:76, h:60, p, hit:0, dy:0}); bugs.push({x:b0+300, min:b0+40, max:b0+400, v:-.9, dead:0});
+    if (i % 2 === 0) { gap(130); plats.push({x:x-105, y:95, w:80}); coin(x-65, 150); } else { plats.push({x:b0+290, y:120, w:120}); coin(b0+350, 180); } });
+  seg(120); z.x1 = x; });
+zones[3].x1 = x + 900; seg(900); while (ti < 18) coin(x-820+(18-ti)*55, 70 + (ti%2)*50); const flag = x-260, END = x;
+const GRAV = .62, JUMP = 13.2, SPEED = 5;
+const me = {x:120, y:0, vx:0, vy:0, w:40, h:84, on:1, dir:1, step:0, safe:120, inv:0, sx:1, sy:1};
+const key = {}; let run = 0, cam = 0, W, H, k, gy, done = 0, coyote = 0, buf = 0, sent = 0, puffs = [];
+function size() { const d = Math.min(devicePixelRatio, 2); W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; k = Math.max(.62, Math.min(H/560, W/470, 1.5)); if (H < 480) k = Math.max(.66, H/470); g.setTransform(d*k, 0, 0, d*k, 0, 0); gy = H/k - (coarse ? (H > W ? 190/k : 112/k) : 90); }
+addEventListener('resize', size); size();
+const km = {ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',KeyW:'j',Space:'j'};
+const press = q => { if (!key[q] && q === 'j') buf = 8; key[q] = 1; };
+addEventListener('keydown', e => { const q = km[e.code]; if (!run || P.isOpen() || !q || e.target.closest('button,a') && e.code === 'Space') return; e.preventDefault(); press(q); });
+addEventListener('keyup', e => { delete key[km[e.code]]; });
+const clear = () => { for (const q in key) delete key[q]; document.querySelectorAll('#pad .on').forEach(b => b.classList.remove('on')); };
+addEventListener('blur', clear);
+document.querySelectorAll('#pad button').forEach(b => { const q = b.dataset.k; b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('on'); if (run) press(q); }; b.onpointerup = b.onpointercancel = () => { b.classList.remove('on'); delete key[q]; }; b.oncontextmenu = e => e.preventDefault(); });
+$('#play').onclick = () => { run = 1; $('#start').remove(); document.activeElement.blur(); };
+const hud = () => { $('#hp').textContent = `Projects ${blocks.filter(b => b.hit).length}/10`; $('#ht').textContent = `Skills ${coins.filter(c => c.got).length}/18`; };
+const pause = f => { clear(); f(() => { clear(); }); };
+const overGround = x => ground.some(s => x > s.x && x < s.x+s.w);
+function step() {
+  const want = (key.r||0)-(key.l||0); me.vx += (want*SPEED-me.vx)*(me.on ? .2 : .12); if (want) me.dir = want;
+  me.x = Math.max(20, Math.min(END-30, me.x+me.vx));
+  blocks.forEach(b => { if (me.y+me.h > b.y && me.y < b.y+b.h && Math.abs(me.x-b.x-b.w/2) < b.w/2+me.w/2-6) { me.x = me.x < b.x+b.w/2 ? b.x-me.w/2+6 : b.x+b.w+me.w/2-6; me.vx = 0; } });
+  coyote = me.on ? 7 : coyote-1; if (buf-- > 0 && coyote > 0) { me.vy = JUMP; me.on = 0; coyote = buf = 0; squash(.8, 1.2); }
+  if (!key.j && me.vy > 5) me.vy = 5;
+  const py = me.y; me.vy = Math.max(-14, me.vy-GRAV); me.y += me.vy; const was = me.on; me.on = 0;
+  const L = me.x-14, R = me.x+14, stand = y => { me.y = y; me.on = 1; if (!was && me.vy < -6) squash(1.2, .82); me.vy = 0; };
+  if (me.vy <= 0) {
+    if (py >= -2 && me.y <= 0 && (overGround(L) || overGround(R))) { stand(0); if (overGround(me.x-50) && overGround(me.x+50)) me.safe = me.x; }
+    plats.forEach(p => { if (py >= p.y-1 && me.y <= p.y && R > p.x && L < p.x+p.w) stand(p.y); });
+    blocks.forEach(b => { if (py >= b.y+b.h-1 && me.y <= b.y+b.h && R > b.x && L < b.x+b.w) stand(b.y+b.h); });
+  } else blocks.forEach(b => { if (py+me.h <= b.y+1 && me.y+me.h >= b.y && me.x+18 > b.x && me.x-18 < b.x+b.w) { me.y = b.y-me.h; me.vy = -1; bump(b); } });
+  if (me.y < 0 && !me.on) ground.forEach(s => { if (me.y < -6 && R > s.x && L < s.x+s.w) { me.x = me.x < s.x+s.w/2 ? s.x-15 : s.x+s.w+15; } });
+  if (me.y < -260) { me.x = me.safe; me.y = 160; me.vx = me.vy = 0; me.inv = 90; }
+  if (me.inv > 0) me.inv--;
+  coins.forEach(c => { if (!c.got && Math.abs(c.x-me.x) < 38 && c.y > me.y-22 && c.y < me.y+me.h+22) { c.got = 1; hud(); reduce ? c.s = 0 : gsap.to(c, {y:c.y+70, s:0, duration:.6, ease:'power2.in'}); P.toast(c.t); } });
+  bugs.forEach(b => { if (b.dead) return; b.x += b.v; if (b.x < b.min || b.x > b.max) b.v *= -1;
+    if (Math.abs(b.x-me.x) < 36 && me.y < 32 && me.y > -10) { if (me.vy < -1 && py > 12) { b.dead = 1; me.vy = 9; for (let i = 0; i < 8; i++) puffs.push({x:b.x, y:14, vx:Math.cos(i)*4, vy:Math.random()*6, l:24}); } else if (!me.inv) { me.inv = 80; me.vy = 7; me.vx = me.x < b.x ? -9 : 9; P.toast('A bug! Jump on it to fix it.'); } } });
+  puffs = puffs.filter(p => (p.x += p.vx, p.y += p.vy, p.vy -= .4, --p.l > 0));
+  if (Math.abs(me.vx) > .4 && me.on) me.step += Math.abs(me.vx)*.035;
+  if (!done && me.x > flag-10) { done = 1; setTimeout(() => pause(cb => P.contact('You made it. Now say hello.', cb)), 400); }
+}
+function squash(a, b) { if (reduce) return; gsap.killTweensOf(me, 'sx,sy'); me.sx = a; me.sy = b; gsap.to(me, {sx:1, sy:1, duration:.45, ease:'elastic.out(1,.45)'}); }
+function bump(b) { b.hit = 1; hud(); if (!reduce) gsap.fromTo(b, {dy:0}, {dy:16, duration:.1, yoyo:true, repeat:1}); setTimeout(() => pause(cb => P.project(b.p.id, cb)), reduce ? 0 : 260); }
+const rr = (x, y, w, h, r, f, s = 3) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (f) { g.fillStyle = f; g.fill(); } if (s) { g.lineWidth = s; g.strokeStyle = I; g.stroke(); } };
+const txt = (t, x, y, f, c = I, a = 'center') => { g.font = f; g.fillStyle = c; g.textAlign = a; g.fillText(t, x, y); };
+let t = 0, tint = 0;
+function draw() {
+  const w = W/k, h = H/k, zi = Math.max(0, zones.findIndex(z => me.x < z.x1)), z = Z[zi]; tint += (zi-tint)*.05;
+  const mix = (n) => gsap.utils.interpolate(Z[Math.floor(tint)][n], Z[Math.min(3, Math.ceil(tint))][n], tint%1);
+  g.fillStyle = mix(2); g.fillRect(0, 0, w, h);
+  const goal = Math.max(0, Math.min(END-w, me.x-w*(.4)-me.dir*0)); cam += (goal-cam)*(reduce ? 1 : .12);
+  g.fillStyle = '#fff6e5'; [[.1,.2,60],[.55,.12,80],[1,.26,50],[1.5,.16,70]].forEach(([a, b, r]) => { const X = ((a*w-cam*.12) % (w*1.9)+w*1.9) % (w*1.9)-r*2; g.beginPath(); g.ellipse(X, h*b+60, r*1.5, r*.38, 0, 0, 7); g.ellipse(X-r*.3, h*b+42, r*.7, r*.45, 0, 0, 7); g.fill(); });
+  g.fillStyle = mix(3); for (let i = Math.floor(cam*.35/330)-1; i < (cam*.35+w)/330+1; i++) { const X = i*330-cam*.35, hh = 150+((i*73%90)+90)%90; g.beginPath(); g.moveTo(X-60, gy); g.quadraticCurveTo(X+165, gy-hh*1.7, X+390, gy); g.fill(); }
+  g.save(); g.translate(-cam, gy);
+  const vis = (x, w2 = 0) => x+w2 > cam-60 && x < cam+w+60, zAt = x => Z[Math.max(0, zones.findIndex(z => x < z.x1))];
+  ground.forEach(s => { if (!vis(s.x, s.w)) return; const q = zAt(s.x+5); g.fillStyle = q[5]; g.fillRect(s.x, 0, s.w+1, h); g.fillStyle = '#0000001a'; for (let i = 20; i < s.w-30; i += 74) g.fillRect(s.x+i, 44+(i%3)*22, 26, 9); g.fillStyle = q[4]; g.fillRect(s.x, 0, s.w+1, 20); g.fillStyle = I; g.fillRect(s.x, -3, s.w+1, 4); });
+  zones.forEach((q, i) => { const X = q.x0+ (i ? 120 : 260); if (!vis(X-110, 220)) return; g.fillStyle = I; g.fillRect(X-4, -80, 8, 80); rr(X-110, -148, 220, 70, 10, '#fff6e5'); txt(q.name, X, -104, '26px "Lilita One"'); });
+  plats.forEach(p => { if (vis(p.x, p.w)) rr(p.x, -p.y, p.w, 20, 8, zAt(p.x)[4]); });
+  blocks.forEach(b => { if (!vis(b.x, b.w)) return; const y = -b.y-b.h-b.dy; if (b.hit && pics[b.p.id].complete && pics[b.p.id].naturalWidth) { g.save(); g.beginPath(); g.roundRect(b.x, y, b.w, b.h, 10); g.clip(); const im = pics[b.p.id], s = Math.max(b.w/im.width, b.h/im.height); g.drawImage(im, b.x+(b.w-im.width*s)/2, y+(b.h-im.height*s)/2, im.width*s, im.height*s); g.restore(); rr(b.x, y, b.w, b.h, 10, 0, 4); } else { rr(b.x, y, b.w, b.h, 10, '#ffc53d', 4); txt('?', b.x+b.w/2, y+43, '38px "Lilita One"'); }
+    if (b.hit) txt(b.p.title.length > 26 ? b.p.title.slice(0, 24).trim()+'…' : b.p.title, b.x+b.w/2, y-12, '800 14px Nunito'); });
+  coins.forEach(c => { if (!vis(c.x, 40) || !c.s) return; const bob = reduce || c.got ? 0 : Math.sin(t*.06+c.x)*4; g.save(); g.translate(c.x, -c.y+bob); g.scale(c.s, c.s); g.font = '800 13px Nunito'; const w2 = g.measureText(c.t).width+18; rr(-w2/2, -13, w2, 26, 13, '#fff6e5'); txt(c.t, 0, 5, '800 13px Nunito'); g.restore(); });
+  bugs.forEach(b => { if (b.dead || !vis(b.x, 40)) return; g.save(); g.translate(b.x, 0); g.scale(b.v < 0 ? 1 : -1, 1); const l = Math.sin(t*.35)*3; g.strokeStyle = I; g.lineWidth = 3; g.beginPath(); [-10,0,10].forEach((a, i) => { g.moveTo(a, -10); g.lineTo(a+(i%2 ? l : -l), 0); }); g.moveTo(-14, -24); g.lineTo(-22, -34); g.moveTo(-8, -26); g.lineTo(-10, -38); g.stroke(); g.beginPath(); g.ellipse(0, -16, 21, 13, 0, 0, 7); g.fillStyle = '#c23b22'; g.fill(); g.stroke(); g.fillStyle = I; g.beginPath(); g.arc(3, -20, 3, 0, 7); g.arc(11, -14, 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-13, -18, 4, 0, 7); g.fill(); g.restore(); });
+  g.fillStyle = '#c23b22'; puffs.forEach(p => { g.globalAlpha = p.l/24; g.fillRect(p.x, -p.y, 6, 6); }); g.globalAlpha = 1;
+  if (vis(flag, 160)) { rr(flag-5, -270, 10, 270, 5, '#fff6e5'); g.beginPath(); g.moveTo(flag+5, -262); g.lineTo(flag+150, -232+(reduce ? 0 : Math.sin(t*.08)*5)); g.lineTo(flag+5, -196); g.closePath(); g.fillStyle = '#c23b22'; g.fill(); g.lineWidth = 3; g.strokeStyle = I; g.stroke(); txt('Hire Satish', flag+12, -224, '18px "Lilita One"', '#fff', 'left'); }
+  if (!(me.inv % 12 > 6)) { const p = !me.on ? 'jump' : Math.abs(me.vx) > .5 ? (me.step % 1 < .5 ? 'run1' : 'run2') : 'stand', bob = p === 'stand' && !reduce ? Math.sin(t*.07) : 0; g.save(); g.translate(me.x, -me.y+4); g.scale(me.dir*me.sx, me.sy); if (spr[p].complete) g.drawImage(spr[p], -31, -93+bob, 62, 93); g.restore(); }
+  g.restore();
+}
+let acc = 0; gsap.ticker.add((_, dt) => { acc = Math.min(acc+dt, 80); while (acc >= 16.6) { acc -= 16.6; t++; if (run && !P.isOpen()) step(); } draw(); });
+window.GAME = {me, blocks, flag, key, press, hud};
+</script>
+</body>
+</html>
