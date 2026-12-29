@@ -2495,7 +2495,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     root.classList.add("locked");
     L.hidden = false;
     const id = (i) => ["#bcd5f8", "#d0861f", "#f1f6fb", "#ffc0b3"][i];
-    L.innerHTML = `<div class="t"></div><div class="d"></div><div class="f"><svg viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke-width="44">${[175, 131, 87].map((r, i) => `<path class="la" d="M${200 - r} 420V230a${r} ${r} 0 01${r * 2} 0v190" stroke="${id(i)}"/>`).join("")}</g><svg class="lp" x="113" y="140" width="174" height="260" viewBox="0 0 100 149">${drawSatish("stand", true)}</svg></svg></div><div class="b"><button class="p-btn" id="unl">${phone ? "Swipe up or tap to open" : "Click anywhere to enter"}</button><button class="p-btn q">In a hurry? Quick view</button></div>`;
+    L.innerHTML = `<div class="t"></div><div class="d"></div><div class="f"><svg viewBox="0 0 400 400" aria-hidden="true"><path class="ln" transform="translate(0 0)" d="M134 420V230a66 66 0 01132 0v190Z" fill="${id(3)}"/><g fill="none" stroke-width="44">${[175, 131, 87].map((r, i) => `<path class="la" d="M${200 - r} 420V230a${r} ${r} 0 01${r * 2} 0v190" stroke="${id(i)}"/>`).join("")}</g><svg class="lp" x="113" y="140" width="174" height="260" viewBox="0 0 100 149">${drawSatish("stand", true)}</svg></svg></div><div class="b"><button class="p-btn" id="unl">${phone ? "Swipe up or tap to open" : "Click anywhere to enter"}</button><button class="p-btn q">In a hurry? Quick view</button></div>`;
     tick();
     $(".q", L).onclick = (e) => {
       e.stopPropagation();
@@ -2514,6 +2514,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       ease: "power3.out",
       clearProps: "strokeDasharray,strokeDashoffset",
     });
+    gsap.from(".ln", { attr: { transform: "translate(0 300)" }, duration: 0.9, delay: 0.25, ease: "power3.out" });
     gsap.from(".lp", { attr: { y: 420 }, duration: 0.9, delay: 0.35, ease: "back.out(1.3)" });
     gsap.from("#lock .t,#lock .d,#lock .b", { y: 30, opacity: 0, duration: 0.6, stagger: 0.08, ease: "power3.out" });
     gsap.to("#unl", { y: -7, duration: 0.7, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 1.4 });

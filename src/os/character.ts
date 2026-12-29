@@ -1,6 +1,6 @@
 /**
  * Tiny Satish, drawn as SVG in a 100 x 150 box facing right.
- * Short hair: a swept-up quiff with faded sides that run into the beard.
+ * The face, beanie and sweater are traced from the portrait on the ID badge (img/satish.jpg).
  */
 export type Pose = "stand" | "run1" | "run2" | "jump";
 
@@ -49,10 +49,10 @@ const POSES: Record<Pose, Joints> = {
   },
 };
 
-const LINE = "#241a1c";
-const HAIR = "#2c1f1c";
-const HAIR_LIGHT = "#6b4a3c";
-const BEARD = "#4b342b";
+const LINE = "#17120f";
+const HAIR = "#33261c";
+const BROW = "#1f1a18";
+const CREAM = "#f3e4cd";
 
 /** Gradient ids must be unique per drawing, or a hidden copy can break a visible one. */
 let drawings = 0;
@@ -60,7 +60,7 @@ let drawings = 0;
 function defs(id: string) {
   const linear = (name: string, from: string, to: string, axis = 'x2="0" y2="1"') =>
     `<linearGradient id="${id}${name}" x1="0" y1="0" ${axis}><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
-  return `<defs>${linear("skin", "#ffe9da", "#f4c6a8", 'x2=".35" y2="1"')}${linear("hair", "#5a3f34", "#1f1513")}${linear("knit", "#3a4680", "#1c2348", 'x2=".6" y2="1"')}</defs>`;
+  return `<defs>${linear("skin", "#d98b49", "#c67734", 'x2=".5" y2="1"')}${linear("knit", "#2f3658", "#1b1f35", 'x2=".6" y2="1"')}${linear("cap", "#3a3947", "#1d1a22", 'x2=".7" y2="1"')}</defs>`;
 }
 
 function leg(x: number, hip: number, knee: number, far: boolean) {
@@ -72,43 +72,46 @@ function leg(x: number, hip: number, knee: number, far: boolean) {
 }
 
 function arm(id: string, x: number, angle: number, far: boolean) {
-  return `<g transform="translate(${x} 80) rotate(${angle})" stroke-linecap="round"><path d="M-3.600 25Q-5 32 -1 33.500Q4 34.500 4.600 30L4 24Z" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="1.800" stroke-linejoin="round"/><path d="M3.800 27Q7 28 5.600 31" fill="none" stroke="${LINE}" stroke-width="1.600"/><path d="M0 0V21" stroke="${LINE}" stroke-width="14"/><path d="M0 0V21" stroke="${far ? "#232b55" : "#2d3768"}" stroke-width="10.600"/><path d="M-5.300 9.500H5.300M-5.300 16H5.300" stroke="#f6ead6" stroke-width="3.400" stroke-linecap="butt"/><path d="M-5.400 24.500H5.400" stroke="${LINE}" stroke-width="2.200" stroke-linecap="butt"/></g>`;
+  return `<g transform="translate(${x} 80) rotate(${angle})" stroke-linecap="round"><path d="M-3.600 25Q-5 32 -1 33.500Q4 34.500 4.600 30L4 24Z" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="1.800" stroke-linejoin="round"/><path d="M3.800 27Q7 28 5.600 31" fill="none" stroke="${LINE}" stroke-width="1.600"/><path d="M0 0V21" stroke="${LINE}" stroke-width="14"/><path d="M0 0V21" stroke="${far ? "#1c2039" : "#262c4b"}" stroke-width="10.600"/><path d="M-5.300 8.500H5.300" stroke="${CREAM}" stroke-width="5" stroke-linecap="butt"/><path d="M-5.300 16.500H5.300" stroke="${CREAM}" stroke-width="2.200" stroke-linecap="butt"/><path d="M-5.400 24.500H5.400" stroke="${LINE}" stroke-width="2.200" stroke-linecap="butt"/></g>`;
 }
 
 const torso = (id: string) => `
 <path d="M31 77Q36 71.500 45 70H58Q67 71.500 71 77L72.500 109Q52 116 30 109Z" fill="url(#${id}knit)" stroke="${LINE}" stroke-width="2.200" stroke-linejoin="round"/>
-<path d="M30.900 89.500Q52 95.500 71.800 89.500L72.200 98Q52 104 30.500 98Z" fill="#f6ead6"/>
+<path d="M30.900 89.500Q52 95.500 71.800 89.500L72.200 98Q52 104 30.500 98Z" fill="${CREAM}"/>
 <path d="M30.300 104.500Q52 111 72.300 104.500" fill="none" stroke="#141a38" stroke-opacity=".55" stroke-width="1.400"/>`;
 
-const NECK = `<path d="M43 58H60V70Q52 77.500 43 70Z" fill="#e9b493" stroke="${LINE}" stroke-width="1.800"/>`;
+const NECK = `<path d="M43 58H60V70Q52 77.500 43 70Z" fill="#b4682c" stroke="${LINE}" stroke-width="1.800"/>`;
 
-const collar = `<g fill="none" stroke-linecap="round"><path d="M41 69.500Q51.500 79 62 69.500" stroke="${LINE}" stroke-width="6"/><path d="M41 69.500Q51.500 79 62 69.500" stroke="#36417a" stroke-width="3.400"/></g>`;
+const collar = `<g fill="none" stroke-linecap="round"><path d="M41 69.500Q51.500 79 62 69.500" stroke="${LINE}" stroke-width="6"/><path d="M41 69.500Q51.500 79 62 69.500" stroke="#2b3152" stroke-width="3.400"/></g>`;
 
-const face = (id: string) => `
-<path d="M33 30Q32 12 55 11Q79 11 80 32Q80.500 42 78.500 49Q75 61 66 66Q59 69.500 51 66.500Q38 61.500 34.500 47Z" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="2"/>
-<path d="M34 41Q28 36.500 27 42Q26.500 50 34.500 51.500" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="1.800" stroke-linecap="round"/>
-<path d="M30 42.500Q32.500 43 32.500 47" fill="none" stroke="#d2916f" stroke-width="1.400" stroke-linecap="round"/>
-<ellipse cx="46" cy="47" rx="5" ry="2.800" fill="#ff9a86" fill-opacity=".38"/><ellipse cx="75" cy="46.500" rx="3.200" ry="2.500" fill="#ff9a86" fill-opacity=".38"/>`;
+const HEAD = 'transform="translate(-33 -30.500) scale(.165)" stroke-linejoin="round" stroke-linecap="round"';
+/** Hair at the back of the neck, below the beanie. */
+const napeHair = `<path ${HEAD} d="M425 500Q400 560 352 552Q360 575 383 580Q368 594 346 588Q362 620 425 628Z" fill="${HAIR}" stroke="${LINE}" stroke-width="10"/>`;
 
-const beard = `
-<path d="M34.200 43Q36.500 49 39.500 52.500Q44.500 55 49.500 51Q55 48.500 61.500 50Q68 48.500 72.500 51Q76.500 52.500 79 47Q77.500 60 67.500 66Q59 70.500 50.500 67Q37.500 61.500 34.200 43Z" fill="${BEARD}" fill-opacity=".9"/>
-<path d="M50.500 54.500Q61 57.500 72 54Q71 62.500 61.500 62.500Q53 62.500 50.500 54.500Z" fill="#7d2f31" stroke="${LINE}" stroke-width="1.200" stroke-linejoin="round"/>
-<path d="M51.700 55.200Q61 58 71 54.900Q70.300 58.800 61.300 59Q53.500 59 51.700 55.200Z" fill="#fff"/>
-<path d="M57 65.500Q61.500 66.800 66 65" fill="none" stroke="#7a5747" stroke-width="1.300" stroke-linecap="round"/>`;
+/** One eye, looking off to the side. It is a little larger than in the portrait, to read at small sizes. */
+const eye = (x: number, y: number, iris: number, white: string, lid: string) => `
+<g class="eye"><g transform="translate(${x} ${y}) scale(1.180) translate(${-x} ${-y})"><path d="${white}" fill="#fff"/><circle cx="${x + 8}" cy="${y}" r="${iris}" fill="#1c1210"/><circle cx="${x + 1}" cy="${y - 6}" r="6.500" fill="#fff"/><path d="${lid}" fill="none" stroke="${LINE}" stroke-width="9"/></g></g>`;
 
-const eye = (x: number) => `
-<g class="eye"><ellipse cx="${x}" cy="38" rx="4.700" ry="5.400" fill="#fff"/><circle cx="${x + 0.9}" cy="38.500" r="3.700" fill="#6d452b"/><circle cx="${x + 1}" cy="38.600" r="2.100" fill="#160e0c"/><circle cx="${x + 2.3}" cy="36.800" r="1.250" fill="#fff"/><path d="M${x - 5.4} 36.600Q${x} 30.200 ${x + 5.2} 36.200" fill="none" stroke="${LINE}" stroke-width="2.100" stroke-linecap="round"/></g>`;
-
-const features = `
-${eye(50)}${eye(69.5)}
-<path d="M43.500 29.500Q48.500 25.500 55.500 27.800L55 30.300Q49 28.800 44 31.500ZM65 27.800Q71 25.300 76 29L75.500 31Q70.500 28.600 65.500 30.300Z" fill="${HAIR}" stroke="${HAIR}" stroke-width=".800" stroke-linejoin="round"/>
-<path d="M61.500 37Q65.500 43 65 45.500Q63 47.600 59.600 46.300" fill="none" stroke="#cc8765" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>`;
-
-const hair = (id: string) => `
-<path d="M33.500 43Q30.500 40 30.300 33Q30 23 36 18L46 20Q43 25 41.500 30Q39.800 36 39.800 43Q39.500 48 38.300 51.500Q35.500 49 35 44Z" fill="#5b4338" stroke="${LINE}" stroke-width="1.800" stroke-linejoin="round"/>
-<path d="M34 25L40 27M32.800 30L39.500 31.500M32.800 35L38.800 36" stroke="${HAIR}" stroke-opacity=".45" stroke-width="1.500" stroke-linecap="round"/>
-<path d="M32 26Q28.500 14 39 8Q43 3.500 51 4Q58 -.500 67 2Q77 1.500 83 8Q81.500 9 80.500 9.500Q85 15 82.500 22Q81.500 26.500 79.300 29Q78.500 23.500 74.500 20.500Q66 22.500 57 20.500Q48 19.500 43.500 25Q38 23.500 32 26Z" fill="url(#${id}hair)" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>
-<path d="M38 19Q43 10.500 54 10Q66 9.500 74 5.500M46 18Q54 13.500 64 14.500Q73 15 78.500 11.500M62 18.500Q71 19.500 77.500 17" fill="none" stroke="${HAIR_LIGHT}" stroke-width="1.600" stroke-linecap="round"/>`;
+/** The head, in the portrait's own coordinates (1024 x 1024) and scaled down. */
+const head = (id: string) => `<g ${HEAD}>
+<path d="M405 430Q430 370 490 310Q540 282 600 290Q655 300 676 335Q694 375 692 430Q699 490 690 532Q675 600 625 640Q568 657 505 632Q430 590 410 510Z" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="12"/>
+<path d="M412 452Q380 436 371 478Q372 517 412 518" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="11"/>
+<path d="M386 474Q398 470 401 492" fill="none" stroke="#8d4d1e" stroke-width="8"/>
+<path d="M406 425L428 412Q418 470 440 512Q478 532 490 562Q522 604 590 607Q652 602 691 528Q690 592 625 640Q568 657 505 632Q430 590 410 510Z" fill="${HAIR}" stroke="${LINE}" stroke-width="6"/>
+<path d="M578 556Q605 565 636 557Q632 580 606 580Q582 578 578 556Z" fill="${HAIR}"/>
+<path d="M543 510Q600 494 657 511Q650 550 606 548Q566 544 543 510Z" fill="#fff" stroke="${LINE}" stroke-width="8"/>
+<path d="M546 509Q600 494 654 510Q600 521 546 509Z" fill="#a9553a"/>
+<path d="M519 533Q513 494 553 484Q600 473 642 483Q678 490 673 533Q661 510 636 504Q592 496 546 509Q529 515 519 533Z" fill="${HAIR}" stroke="${HAIR}" stroke-width="4"/>
+<path d="M622 396Q628 424 650 440Q662 460 645 470Q627 476 611 467Q596 464 585 471Q570 464 575 446" fill="none" stroke="#5e2f12" stroke-width="8"/>
+<ellipse cx="628" cy="445" rx="8" ry="5" fill="#f0ad74"/>
+${eye(535, 403, 17, "M494 404Q520 380 562 385Q571 402 563 417Q528 424 494 404Z", "M492 403Q520 378 565 386")}${eye(650, 411, 14, "M634 402Q650 391 674 402Q678 418 671 430Q646 432 634 402Z", "M633 402Q652 388 676 403")}
+<path d="M490 365Q508 336 584 342L582 366Q530 356 490 365ZM636 348Q668 346 688 362L686 384Q664 370 632 372Z" fill="${BROW}" stroke="${BROW}" stroke-width="5"/>
+<path d="M565 284Q500 292 462 335Q420 385 388 462Q414 442 438 408Q525 355 565 284Z" fill="${HAIR}" stroke="${LINE}" stroke-width="6"/>
+<path d="M505 322Q470 360 432 398" fill="none" stroke="#6d5442" stroke-width="7"/>
+<path d="M336 425Q325 305 345 268Q400 194 510 190Q600 191 652 245Q702 300 702 382Q701 420 693 442L689 398Q682 345 664 322Q622 287 555 289Q498 312 440 388Q396 430 381 480Q372 508 388 548Q350 522 341 465Z" fill="url(#${id}cap)" stroke="${LINE}" stroke-width="12"/>
+<path d="M345 455Q356 335 478 262Q560 214 642 236Q655 268 651 303M566 226Q573 248 572 276" fill="none" stroke="${LINE}" stroke-width="7"/>
+<path d="M352 340Q362 285 405 248Q450 213 510 208M372 400Q405 330 490 280" fill="none" stroke="#77768c" stroke-width="8"/>
+</g>`;
 
 /** Returns the drawing as SVG markup. Pass `bare` to get only the shapes. */
 export function drawSatish(pose: Pose = "stand", bare = false): string {
@@ -119,14 +122,12 @@ export function drawSatish(pose: Pose = "stand", bare = false): string {
     arm(id, 68, j.farArm, true),
     leg(59, j.farHip, j.farKnee, true),
     leg(43, j.nearHip, j.nearKnee, false),
+    napeHair,
     NECK,
     torso(id),
     collar,
     arm(id, 34, j.nearArm, false),
-    face(id),
-    beard,
-    features,
-    hair(id),
+    head(id),
   ].join("");
   return bare
     ? shapes
