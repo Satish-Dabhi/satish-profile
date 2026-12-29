@@ -1,6 +1,6 @@
 /**
  * Tiny Satish, drawn as SVG in a 100 x 150 box facing right.
- * Long hair pulled back into a small ring bun, held by a gold ring.
+ * Short hair: a swept-up quiff with faded sides that run into the beard.
  */
 export type Pose = "stand" | "run1" | "run2" | "jump";
 
@@ -12,8 +12,6 @@ interface Joints {
   farKnee: number;
   nearArm: number;
   farArm: number;
-  /** How far the loose tail of hair swings out behind. */
-  tail: number;
 }
 
 const POSES: Record<Pose, Joints> = {
@@ -24,7 +22,6 @@ const POSES: Record<Pose, Joints> = {
     farKnee: 0,
     nearArm: 10,
     farArm: -10,
-    tail: 0,
   },
   run1: {
     nearHip: -38,
@@ -33,7 +30,6 @@ const POSES: Record<Pose, Joints> = {
     farKnee: 50,
     nearArm: 52,
     farArm: -48,
-    tail: 12,
   },
   run2: {
     nearHip: 28,
@@ -42,7 +38,6 @@ const POSES: Record<Pose, Joints> = {
     farKnee: 12,
     nearArm: -46,
     farArm: 52,
-    tail: 20,
   },
   jump: {
     nearHip: -50,
@@ -51,7 +46,6 @@ const POSES: Record<Pose, Joints> = {
     farKnee: 60,
     nearArm: 148,
     farArm: -140,
-    tail: 26,
   },
 };
 
@@ -66,7 +60,7 @@ let drawings = 0;
 function defs(id: string) {
   const linear = (name: string, from: string, to: string, axis = 'x2="0" y2="1"') =>
     `<linearGradient id="${id}${name}" x1="0" y1="0" ${axis}><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
-  return `<defs>${linear("skin", "#ffe9da", "#f4c6a8", 'x2=".35" y2="1"')}${linear("hair", "#5a3f34", "#1f1513")}${linear("knit", "#3a4680", "#1c2348", 'x2=".6" y2="1"')}${linear("gold", "#ffe39a", "#c98a1e")}</defs>`;
+  return `<defs>${linear("skin", "#ffe9da", "#f4c6a8", 'x2=".35" y2="1"')}${linear("hair", "#5a3f34", "#1f1513")}${linear("knit", "#3a4680", "#1c2348", 'x2=".6" y2="1"')}</defs>`;
 }
 
 function leg(x: number, hip: number, knee: number, far: boolean) {
@@ -90,13 +84,6 @@ const NECK = `<path d="M43 58H60V70Q52 77.500 43 70Z" fill="#e9b493" stroke="${L
 
 const collar = `<g fill="none" stroke-linecap="round"><path d="M41 69.500Q51.500 79 62 69.500" stroke="${LINE}" stroke-width="6"/><path d="M41 69.500Q51.500 79 62 69.500" stroke="#36417a" stroke-width="3.400"/></g>`;
 
-/** The bun is a ring of hair you can see through, with a short tail that swings. */
-const bun = (id: string, swing: number) => `
-<g transform="rotate(${swing} 19 31)"><path d="M15 29Q8.500 39 11.500 48Q12.500 55 8.500 60Q18 59 20.500 50Q23 42 25 34Z" fill="url(#${id}hair)" stroke="${LINE}" stroke-width="1.800" stroke-linejoin="round"/><path d="M18 34Q13.500 42 15.500 53" fill="none" stroke="${HAIR_LIGHT}" stroke-width="1.500" stroke-linecap="round"/></g>
-<circle cx="15" cy="23" r="7.600" fill="none" stroke="${LINE}" stroke-width="8.600"/>
-<circle cx="15" cy="23" r="7.600" fill="none" stroke="url(#${id}hair)" stroke-width="5.600"/>
-<path d="M8.600 20A7.600 7.600 0 0117 15.700" fill="none" stroke="${HAIR_LIGHT}" stroke-width="1.700" stroke-linecap="round"/>`;
-
 const face = (id: string) => `
 <path d="M33 30Q32 12 55 11Q79 11 80 32Q80.500 42 78.500 49Q75 61 66 66Q59 69.500 51 66.500Q38 61.500 34.500 47Z" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="2"/>
 <path d="M34 41Q28 36.500 27 42Q26.500 50 34.500 51.500" fill="url(#${id}skin)" stroke="${LINE}" stroke-width="1.800" stroke-linecap="round"/>
@@ -118,12 +105,10 @@ ${eye(50)}${eye(69.5)}
 <path d="M61.500 37Q65.500 43 65 45.500Q63 47.600 59.600 46.300" fill="none" stroke="#cc8765" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 const hair = (id: string) => `
-<path d="M34.500 45Q31 41.500 30 36Q24 35 21 30Q22 9 47 4.500Q75 1 80.500 25Q80 29 79 31Q75.500 20.500 66 18.500Q50 17.500 42 27Q38.500 32 38.500 40Q37 44 34.500 45Z" fill="url(#${id}hair)" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>
-<path d="M73.500 17Q58 6.500 40 14Q30 19 24.500 28M66 18Q51 12 38.500 22Q32 27 27.500 32M51 7.500Q37 8.500 28.500 19" fill="none" stroke="${HAIR_LIGHT}" stroke-width="1.500" stroke-linecap="round"/>
-<path d="M68 18.500Q77.500 21 77.800 30Q78 36 82 39.500" fill="none" stroke="${HAIR}" stroke-width="2.200" stroke-linecap="round"/>
-<path d="M37.500 39Q36 47 38.500 53" fill="none" stroke="${HAIR}" stroke-width="2.200" stroke-linecap="round"/>
-<ellipse cx="22.800" cy="29.300" rx="3.600" ry="6.200" transform="rotate(38 22.800 29.300)" fill="url(#${id}gold)" stroke="${LINE}" stroke-width="1.500"/>
-<path d="M21.200 26.200L24.800 31.400" stroke="#fff6d6" stroke-width="1.300" stroke-linecap="round"/>`;
+<path d="M33.500 43Q30.500 40 30.300 33Q30 23 36 18L46 20Q43 25 41.500 30Q39.800 36 39.800 43Q39.500 48 38.300 51.500Q35.500 49 35 44Z" fill="#5b4338" stroke="${LINE}" stroke-width="1.800" stroke-linejoin="round"/>
+<path d="M34 25L40 27M32.800 30L39.500 31.500M32.800 35L38.800 36" stroke="${HAIR}" stroke-opacity=".45" stroke-width="1.500" stroke-linecap="round"/>
+<path d="M32 26Q28.500 14 39 8Q43 3.500 51 4Q58 -.500 67 2Q77 1.500 83 8Q81.500 9 80.500 9.500Q85 15 82.500 22Q81.500 26.500 79.300 29Q78.500 23.500 74.500 20.500Q66 22.500 57 20.500Q48 19.500 43.500 25Q38 23.500 32 26Z" fill="url(#${id}hair)" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>
+<path d="M38 19Q43 10.500 54 10Q66 9.500 74 5.500M46 18Q54 13.500 64 14.500Q73 15 78.500 11.500M62 18.500Q71 19.500 77.500 17" fill="none" stroke="${HAIR_LIGHT}" stroke-width="1.600" stroke-linecap="round"/>`;
 
 /** Returns the drawing as SVG markup. Pass `bare` to get only the shapes. */
 export function drawSatish(pose: Pose = "stand", bare = false): string {
@@ -134,7 +119,6 @@ export function drawSatish(pose: Pose = "stand", bare = false): string {
     arm(id, 68, j.farArm, true),
     leg(59, j.farHip, j.farKnee, true),
     leg(43, j.nearHip, j.nearKnee, false),
-    bun(id, j.tail),
     NECK,
     torso(id),
     collar,
