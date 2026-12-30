@@ -8,7 +8,6 @@ import { drawSatish } from "./character";
 import { BASE, content } from "./content";
 import { createOS, type Route, type SatishOSHandle } from "./engine";
 import { seoFor } from "./seo";
-import { countEvent, countPage } from "./stats";
 
 declare global {
   interface Window {
@@ -46,21 +45,6 @@ const SatishOS = () => {
       delete window.SATISH_OS;
       os.destroy();
     };
-  }, []);
-
-  /* SEO is a child, so it has already set the title when this runs. */
-  useEffect(() => countPage(window.location.pathname, document.title), [route]);
-
-  useEffect(() => {
-    const clicked = (e: MouseEvent) => {
-      const link = (e.target as Element).closest?.<HTMLAnchorElement>("a[href]");
-      if (!link || !root.current?.contains(link)) return;
-      if (link.href === content.me.resumeUrl) countEvent("Resume");
-      else if (link.protocol === "mailto:") countEvent("Email");
-      else if (link.origin !== window.location.origin) countEvent(`Link: ${link.href}`);
-    };
-    document.addEventListener("click", clicked, true);
-    return () => document.removeEventListener("click", clicked, true);
   }, []);
 
   return (

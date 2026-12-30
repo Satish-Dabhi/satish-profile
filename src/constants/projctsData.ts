@@ -62,9 +62,9 @@ export const PROJECTS_DATA: Project[] = [
     id: 5,
     title: "Modern Portfolio Website",
     description:
-      "A fully responsive and animated portfolio website built with Next.js, showcasing personal skills, projects, and interactive UI with smooth transitions.",
+      "A responsive portfolio website for a lawyer, with published articles, clients, testimonials and a contact form, built with React and Bootstrap.",
     image: modernPortFolioImage,
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion"],
+    technologies: ["React", "JavaScript", "Bootstrap"],
     category: "Frontend",
     github: "https://github.com/Satish-Dabhi/lawyer-portfolio.git",
   },

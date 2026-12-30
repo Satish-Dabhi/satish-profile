@@ -24,7 +24,6 @@ import * as Phys from "./physics";
 import type { Ride } from "./bike";
 import { createBackdrop, type Backdrop } from "./scene";
 import { SHELL } from "./shell";
-import { countEvent } from "./stats";
 
 gsap.registerPlugin(Flip);
 gsap.config({ nullTargetWarn: false });
@@ -270,9 +269,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
           pane = detail(el, "Projects");
         const show = (id: number, from?: any) => {
           const p = D.projects.find((p) => p.id === id);
-          if (!p) return;
-          countEvent(`Project: ${p.title}`);
-          pane.open(p.image, projectHTML(p), from);
+          if (p) pane.open(p.image, projectHTML(p), from);
         };
         el.nav = (id) => show(+id);
         bd.addEventListener("click", (e) => {
@@ -396,13 +393,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
           )}</div><h3>System</h3><div class="tg"><button data-set="theme">${svg(I.moon)}Dark mode</button><button data-set="sound">${svg(I.sound)}Sounds</button><button data-set="warm">${svg(I.warm)}Night light</button><button data-drop>${svg(I.drop)}Gravity</button><button data-set="pet">${svg(I.about)}Tiny Satish</button></div><div class="p-acts"><button class="p-btn line" data-do="lock">Lock screen</button></div></div>`,
       init: paint,
     },
-    resume: {
-      n: "Resume",
-      go: () => {
-        countEvent("Resume");
-        window.open(D.me.resumeUrl, "_blank", "noopener");
-      },
-    },
+    resume: { n: "Resume", go: () => window.open(D.me.resumeUrl, "_blank", "noopener") },
     quick: { n: "Quick view", go: dialog.quickView },
   };
   /** A page that slides over an app's content, used by Projects and Blog. */
@@ -1132,7 +1123,6 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     }
     beep(560, 0.1);
     let w = run[k];
-    if (!w) countEvent(`App: ${a.n}`);
     const fresh = !w,
       r = src ? src.getBoundingClientRect() : iconRect(k);
     if (fresh) {
