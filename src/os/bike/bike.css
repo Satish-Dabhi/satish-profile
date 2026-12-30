@@ -15,7 +15,10 @@
 }
 .sos.phone .ride {
   --pt: calc(var(--top) + var(--sat) + 4px);
-  --pb: calc(34px + var(--sab));
+  --pb: calc(var(--nav) + 10px);
+}
+.sos.phone.immersed .ride {
+  --pb: calc(20px + var(--sab));
 }
 .sos .ride > canvas {
   position: absolute;

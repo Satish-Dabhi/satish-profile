@@ -11,7 +11,7 @@ export const SHELL = `
 <div id="apps"></div>
 <div id="ghost" aria-hidden="true"></div>
 <div id="switch" hidden><button class="p-btn" id="closeall">Close all</button></div>
-<button id="homebar" aria-label="Go to the home screen"><i></i></button>
+<nav id="nav" aria-label="Back, home and recent apps"></nav>
 <header id="top"><button id="brand">SatishOS</button><span id="time"></span><i></i><button id="find" aria-label="Search"></button><button id="ctl" aria-label="Control centre" aria-expanded="false"></button></header>
 <div id="veil" hidden></div>
 <section id="shade" aria-label="Control centre" inert></section>

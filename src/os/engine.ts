@@ -96,6 +96,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     quick: '<path d="M13 2L5 14h6l-1 8 9-13h-6z"/>',
     search: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>',
     back: '<path d="M14 5l-7 7 7 7"/>',
+    home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    recent: '<path d="M8 4h12v12M4 8h12v12H4z"/>',
     moon: '<path d="M20 14A8.500 8.500 0 0110 4a8.500 8.500 0 1010 10z"/>',
     sound: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9q2 3 0 6"/>',
     wall: '<path d="M4 20v-7a8 8 0 0116 0v7M9 20v-7a3 3 0 016 0v7"/>',
@@ -944,7 +946,10 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
             el.isConnected && !el.dataset.hid && !document.hidden && cur === "arcade" && !root.classList.contains("locked") && !root.classList.contains("sw") && !shadeOn && !searchOn && !dialog.isOpen(),
           audio: () => (S.sound ? (ac = ac || new AudioContext()) : null),
           buzz: (n) => navigator.vibrate?.(n),
-          changed: () => later(settle),
+          changed: () => {
+            immerse();
+            later(settle);
+          },
         });
         if (mine !== turn || !el.isConnected) return got.destroy();
         ride = got;
@@ -1094,6 +1099,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     for (const k in run) run[k].el.classList.toggle("topw", k === cur);
     root.classList.toggle("inapp", phone && !!cur);
     root.classList.toggle("ingame", phone && cur === "arcade" && run.arcade.el.classList.contains("play"));
+    immerse();
     later(settle);
     [home, dock, $("#pet"), $("#pile")].forEach((e) => e && (e.inert = phone && !!cur));
   };
@@ -1153,12 +1159,6 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
         );
         gsap.fromTo($(".cover", el), { opacity: 1 }, { opacity: 0, duration: T(0.32), delay: T(0.06) });
         gsap.to([home], { scale: 0.88, opacity: 0, duration: T(0.3) });
-        if (!hinted)
-          later(() => {
-            if (hinted || !cur || root.classList.contains("ingame")) return;
-            hinted = true;
-            note("Swipe up from the bottom or press Back to go home. Hold halfway for recent apps.", 4600, 1);
-          }, 1500);
       }
     } else if (fresh || w.hid) {
       const p = w.hid ? w.pos : { x: prop(el, "x"), y: prop(el, "y") };
@@ -1192,8 +1192,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     gsap.killTweensOf(w.el);
     gsap.set(w.el, { visibility: "hidden" });
   };
-  let hinted = false,
-    welcomed = false,
+  let welcomed = false,
     unlocking = false,
     going = false;
   /**
@@ -1212,6 +1211,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
           (cur ? run[cur].el.inner?.() || 0 : 0) +
           (phone ? Number(!!cur) : Object.values(run).filter((w) => !w.hid).length) +
           Number(!!pile);
+  /** The buttons step aside while a game is being played. */
+  const immerse = () => root.classList.toggle("immersed", phone && cur === "arcade" && !root.classList.contains("sw") && !!run.arcade?.el.ride?.layers());
   function closeTop() {
     if (!ctx.hidden) ctx.hidden = true;
     else if (dialog.isOpen()) dialog.close();
@@ -1935,60 +1936,18 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
   );
   on(window, "tiltoff", () => $$("[data-tilt]").forEach((b) => b.setAttribute("aria-pressed", false)));
 
-  /* ---------- phone gestures: home, recent apps ---------- */
-  const bar = $("#homebar");
-  let g = null,
-    swallow = 0;
-  bar.onpointerdown = (e) => {
-    bar.setPointerCapture(e.pointerId);
-    g = { x: e.clientX, y: e.clientY, m: 0, t: performance.now(), ly: e.clientY };
-  };
-  bar.onpointermove = (e) => {
-    if (!g) return;
-    const dy = Math.max(0, g.y - e.clientY),
-      dx = e.clientX - g.x;
-    if (dy < 6 && !g.m) return;
-    g.m = 1;
-    if (Math.abs(e.clientY - g.ly) > 5) {
-      g.ly = e.clientY;
-      g.t = performance.now();
-    }
-    g.dy = dy;
-    if (cur && !root.classList.contains("sw")) {
-      const s = Math.max(0.45, 1 - (dy / innerHeight) * 0.95),
-        el = run[cur].el;
-      gsap.killTweensOf(el);
-      gsap.set(el, {
-        scale: s,
-        x: (innerWidth * (1 - s)) / 2 + dx * 0.8,
-        y: innerHeight * (1 - s) * 0.72 - dy * 0.12,
-        borderRadius: Math.min(40, dy / 3),
-      });
-      gsap.set(home, { opacity: Math.min(0.5, dy / 500) });
-    }
-  };
-  bar.onpointerup = bar.onpointercancel = () => {
-    if (!g) return;
-    const q = g;
-    g = null;
-    if (!q.m) return;
-    swallow = 1;
-    later(() => (swallow = 0), 60);
-    const held = performance.now() - q.t > 170;
-    if (root.classList.contains("sw")) return goHome();
-    if ((q.dy > 70 && held) || q.dy > innerHeight * 0.5) return enterSwitch();
-    if (q.dy > 40) return cur ? goHome() : 0;
-    if (cur) {
-      gsap.to(run[cur].el, { x: 0, y: 0, scale: 1, borderRadius: 0, duration: T(0.3), ease: "power3.out" });
-      gsap.to(home, { opacity: 0, duration: T(0.2) });
-    }
-  };
-  bar.onclick = () => {
-    if (swallow) return;
-    if (root.classList.contains("sw")) leaveSwitch(1);
-    else if (cur) goHome();
-    else if (pile) restore();
-    else home.scrollTo({ left: 0, behavior: reduce ? "auto" : "smooth" });
+  /* ---------- phone buttons: back, home, recent apps ---------- */
+  /* buttons and not swipes: the phone keeps every swipe from the bottom edge for itself */
+  const nav = $("#nav");
+  nav.innerHTML = `<button data-n="back" aria-label="Back">${svg(I.back)}</button><button data-n="home" aria-label="Home screen">${svg(I.home)}</button><button data-n="recent" aria-label="Recent apps">${svg(I.recent)}</button>`;
+  nav.onclick = (e) => {
+    const n = e.target.closest("[data-n]")?.dataset.n;
+    if (!n) return;
+    navigator.vibrate?.(8);
+    if (n === "back") closeTop();
+    else if (n === "home") goHome();
+    else if (root.classList.contains("sw")) leaveSwitch(1);
+    else enterSwitch();
   };
   let cards: Win[] = [],
     off = 0;

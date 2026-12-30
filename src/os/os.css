@@ -323,6 +323,7 @@ html.sos-page,
   --top: 44px;
   --sat: env(safe-area-inset-top);
   --sab: env(safe-area-inset-bottom);
+  --nav: calc(54px + var(--sab));
 }
 .sos[data-theme="dark"] {
   --paper: #23263d;
@@ -851,6 +852,7 @@ html.sos-page,
 .sos.phone .app {
   width: 100%;
   height: 100%;
+  padding-bottom: var(--nav);
   border-radius: 0;
 }
 .sos.phone .app > header {
@@ -863,10 +865,10 @@ html.sos-page,
   display: none;
 }
 .sos.phone .bd {
-  padding-bottom: calc(30px + var(--sab));
+  padding-bottom: 20px;
 }
 .sos.phone .bd.full {
-  padding-bottom: calc(24px + var(--sab));
+  padding-bottom: 6px;
 }
 .sos.desk .app {
   border: 2.5px solid var(--edge);
@@ -927,31 +929,52 @@ html.sos-page,
   opacity: 0;
   pointer-events: none;
 }
-.sos #homebar {
+/* back, home and recent apps, inside an app */
+.sos #nav {
   position: fixed;
   z-index: 58;
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(28px + var(--sab));
-  padding: 0 0 var(--sab);
-  border: 0;
-  background: none;
+  height: var(--nav);
+  padding: 0 max(8px, env(safe-area-inset-right)) var(--sab) max(8px, env(safe-area-inset-left));
+  display: none;
+  justify-content: center;
+  background: var(--soft);
+  color: var(--ink);
+}
+.sos.phone.inapp #nav,
+.sos.phone.sw #nav {
+  display: flex;
+}
+.sos #nav button {
+  flex: 0 1 150px;
   display: grid;
   place-items: center;
-  touch-action: none;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  touch-action: manipulation;
 }
-.sos #homebar i {
-  width: 138px;
-  height: 5px;
-  border-radius: 5px;
-  background: var(--on-wall);
-  pointer-events: none;
+.sos #nav button:active {
+  background: #8883;
 }
-.sos.inapp #homebar i {
-  background: var(--ink);
+.sos #nav svg.i {
+  width: 25px;
+  height: 25px;
 }
-.sos.desk #homebar,
+.sos.phone.sw #nav {
+  background: none;
+  color: var(--on-wall);
+}
+.sos.phone.ingame:not(.sw) #nav {
+  background: linear-gradient(#12152a00, #12152acc);
+  color: #fff6e2;
+}
+.sos.phone.immersed #nav {
+  display: none;
+}
 .sos.desk #dots {
   display: none;
 }
@@ -968,12 +991,12 @@ html.sos-page,
 }
 .sos #note.low {
   top: auto;
-  bottom: calc(44px + var(--sab));
+  bottom: calc(var(--nav) + 14px);
 }
 .sos #closeall {
   position: absolute;
   left: 50%;
-  bottom: calc(44px + var(--sab));
+  bottom: calc(var(--nav) + 14px);
   transform: translateX(-50%);
   --bar-bg: var(--panel);
   --bar-ink: var(--ink);
@@ -1446,7 +1469,7 @@ html.sos-page,
   touch-action: none;
 }
 .sos.phone #pit {
-  bottom: calc(128px + var(--sab));
+  bottom: 108px;
 }
 .sos .bub {
   position: absolute;
@@ -1481,8 +1504,8 @@ html.sos-page,
   overflow: auto;
 }
 .sos.phone #sinfo {
-  height: calc(128px + var(--sab));
-  padding-bottom: calc(26px + var(--sab));
+  height: 108px;
+  padding-bottom: 8px;
 }
 .sos #sinfo b {
   font-size: var(--t-3);
@@ -1803,8 +1826,8 @@ html.sos-page,
   .sos #dots {
     bottom: calc(80px + var(--sab));
   }
-  .sos #homebar {
-    height: 20px;
+  .sos {
+    --nav: calc(42px + var(--sab));
   }
   .sos.phone .app > header {
     padding-top: 4px;
@@ -2702,18 +2725,17 @@ html.sos-page,
   z-index: 4;
   box-shadow: 0 1px 0 color-mix(in srgb, var(--line) calc(var(--sc, 0) * 100%), transparent);
 }
-.sos.ingame #top,
-.sos.ingame #homebar i {
+.sos.ingame #top {
   color: #fff6e2;
-}
-.sos.ingame #homebar i {
-  background: #fff6e2;
 }
 .sos.ingame.shade #top {
   color: var(--ink);
 }
 .sos.phone .app.play > header {
   display: none;
+}
+.sos.phone .app.play:has(.ride) {
+  padding-bottom: 0;
 }
 .sos.phone .app.play .bd {
   padding: 0;
