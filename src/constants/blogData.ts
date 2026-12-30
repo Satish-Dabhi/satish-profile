@@ -1,13 +1,13 @@
-import imageEight from "@/images/blogs/mastering-liferay-client-extensions.webp";
-import imageFive from "@/images/blogs/liferay-cms-development-enterprise-portals.jpg";
-import imageFour from "@/images/blogs/optimizing-nodejs-performance-security-scalability.jpg";
-import imageNine from "@/images/blogs/integrating-mern-stack-with-liferay.webp";
-import imageOne from "@/images/blogs/building-scalable-react-apps-best-practices-mern.jpg";
-import imageSeven from "@/images/blogs/web-hosting-server-management-best-practices.jpg";
-import imageSix from "@/images/blogs/react-native-firebase-cross-platform-apps.jpg";
-import imageTen from "@/images/blogs/ai-powered-mern-applications.png";
-import imageThree from "@/images/blogs/mastering-typescript-advanced-patterns.jpg";
-import imageTwo from "@/images/blogs/future-of-web-development-trends-innovations.jpg";
+import imageEight from "@/os/img/blogs/mastering-liferay-client-extensions.webp";
+import imageFive from "@/os/img/blogs/liferay-cms-development-enterprise-portals.webp";
+import imageFour from "@/os/img/blogs/optimizing-nodejs-performance-security-scalability.webp";
+import imageNine from "@/os/img/blogs/integrating-mern-stack-with-liferay.webp";
+import imageOne from "@/os/img/blogs/building-scalable-react-apps-best-practices-mern.webp";
+import imageSeven from "@/os/img/blogs/web-hosting-server-management-best-practices.webp";
+import imageSix from "@/os/img/blogs/react-native-firebase-cross-platform-apps.webp";
+import imageTen from "@/os/img/blogs/ai-powered-mern-applications.webp";
+import imageThree from "@/os/img/blogs/mastering-typescript-advanced-patterns.webp";
+import imageTwo from "@/os/img/blogs/future-of-web-development-trends-innovations.webp";
 
 export const BLOG_DATA = [
   {

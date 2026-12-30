@@ -55,28 +55,28 @@ const SEO: React.FC<SEOProps> = ({
     }
 
     // Update Twitter tags
-    const twitterTitle = document.querySelector('meta[property="twitter:title"]');
+    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
     if (twitterTitle) {
       twitterTitle.setAttribute('content', title);
     }
 
-    const twitterDescription = document.querySelector('meta[property="twitter:description"]');
+    const twitterDescription = document.querySelector('meta[name="twitter:description"]');
     if (twitterDescription) {
       twitterDescription.setAttribute('content', description);
     }
 
-    const twitterImage = document.querySelector('meta[property="twitter:image"]');
+    const twitterImage = document.querySelector('meta[name="twitter:image"]');
     if (twitterImage) {
       twitterImage.setAttribute('content', image);
     }
 
-    const twitterUrl = document.querySelector('meta[property="twitter:url"]');
+    const twitterUrl = document.querySelector('meta[name="twitter:url"]');
     if (twitterUrl) {
       twitterUrl.setAttribute('content', url);
     }
 
     // Update canonical URL
-    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
+    const canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
     if (canonical) {
       canonical.href = url;
     }

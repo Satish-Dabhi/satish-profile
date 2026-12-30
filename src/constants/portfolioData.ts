@@ -6,7 +6,7 @@ export const PERSONAL_INFO = {
   email: "satishdabhi0911@gmail.com",
   phone: "+91 91061 16932",
   resumeUrl:
-    "https://drive.google.com/file/d/1SnQeCBkeQRaln5BhKGQiFOPCscSl8YHr/view?usp=sharing",
+    "https://drive.google.com/file/d/1q21T341dVObIc5nyL2JBGk9pw68c_Vr7/view?usp=sharing",
   profileUrl: "https://satish-dabhi.github.io/satish-profile/",
 };
 
@@ -23,7 +23,7 @@ export const SEO_DATA = {
     "Expert MERN Stack Developer specializing in React.js, Next.js, Node.js, React Native, and Liferay CMS. Professional mobile app development with Play Store and App Store deployments.",
   keywords:
     "Satish Dabhi, MERN Stack Developer, React Developer, Next.js Developer, Node.js Developer, React Native, Mobile App Development, JavaScript, TypeScript, Full Stack Developer",
-  image: "https://satish-dabhi.github.io/satish-profile/og-image.jpg",
+  image: "https://satish-dabhi.github.io/satish-profile/share.jpg",
   url: "https://satish-dabhi.github.io/satish-profile/",
 };
 

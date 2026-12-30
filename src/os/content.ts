@@ -1,39 +1,12 @@
 /**
  * Everything SatishOS shows, built from src/constants.
- * Edit the text there; this file only adds small images and HTML helpers.
+ * Edit the text there; this file only adds HTML helpers.
  */
 import { BLOG_DATA } from "@/constants/blogData";
 import { ABOUT_DATA, PERSONAL_INFO, PROJECT_CATEGORIES, SOCIAL_LINKS } from "@/constants/portfolioData";
 import { PROJECTS_DATA } from "@/constants/projctsData";
 
 import avatar from "./img/satish.jpg";
-import aiChat from "./img/projects/ai-chat-audio-assistant-app.jpg";
-import cookingApp from "./img/projects/recipe-guru-cooking-app.jpg";
-import devPortfolio from "./img/projects/developer-portfolio-site.jpg";
-import enterpriseCms from "./img/projects/enterprise-cms-portal.jpg";
-import hospital from "./img/projects/hospital-admin-portal.jpg";
-import medicalDoc from "./img/projects/medical-doc-app.jpg";
-import memoryCard from "./img/projects/memory-card-flip-game.jpg";
-import modernPortfolio from "./img/projects/modern-portfolio-website.jpg";
-import realEstate from "./img/projects/real-estate.jpg";
-import smartSchool from "./img/projects/smart-school-app.jpg";
-
-/** Small versions of the project pictures, by project id. New projects fall back to the original. */
-const PROJECT_THUMBS: Record<number, string> = {
-  10: medicalDoc,
-  2: smartSchool,
-  5: modernPortfolio,
-  7: aiChat,
-  4: cookingApp,
-  8: devPortfolio,
-  3: enterpriseCms,
-  1: realEstate,
-  6: hospital,
-  9: memoryCard,
-};
-
-/** Small versions of the blog pictures, named after the post's url. */
-const blogThumbs = import.meta.glob<string>("./img/blogs/*.webp", { eager: true, import: "default" });
 
 export const SITE_URL = PERSONAL_INFO.profileUrl.replace(/\/$/, "");
 /** "/satish-profile", taken from the Vite base path. */
@@ -47,8 +20,8 @@ export const content = {
   categories: PROJECT_CATEGORIES,
   summary:
     "Satish builds web and mobile apps with React, React Native and Node.js, develops Liferay portals, and handles the hosting too.",
-  projects: PROJECTS_DATA.map((p) => ({ ...p, image: PROJECT_THUMBS[p.id] ?? p.image })),
-  blogs: BLOG_DATA.map((b) => ({ ...b, image: blogThumbs[`./img/blogs/${b.url}.webp`] ?? b.image })),
+  projects: PROJECTS_DATA,
+  blogs: BLOG_DATA,
 };
 
 export type Project = (typeof content.projects)[number];

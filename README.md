@@ -1,4 +1,4 @@
-# 🌟 Personal Portfolio – [Your Name]
+# 🌟 Personal Portfolio – Satish Dabhi
 
 Welcome to the source code for my personal portfolio website – a clean, modern, and responsive site built to showcase my skills, projects, and experience as a developer.
 
@@ -17,8 +17,8 @@ This project is built using the following technologies:
 - ⚡ [Vite](https://vitejs.dev/) – Fast frontend tooling
 - 🧠 [TypeScript](https://www.typescriptlang.org/) – Strongly typed JavaScript
 - ⚛️ [React](https://reactjs.org/) – Component-based UI
-- 🧩 [shadcn/ui](https://ui.shadcn.com/) – Accessible, customizable UI components
-- 🎨 [Tailwind CSS](https://tailwindcss.com/) – Utility-first CSS framework
+- 🎬 [GSAP](https://gsap.com/) and [Matter.js](https://brm.io/matter-js/) – Motion and physics
+- 🧊 [three.js](https://threejs.org/) – The 3D wall and the two games
 
 ---
 

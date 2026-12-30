@@ -19,7 +19,10 @@ import {
   projectHTML,
 } from "./content";
 import { createDialog } from "./dialog";
+import { onScroll, reveal, shine } from "./motion";
 import * as Phys from "./physics";
+import type { Ride } from "./bike";
+import { createBackdrop, type Backdrop } from "./scene";
 import { SHELL } from "./shell";
 
 gsap.registerPlugin(Flip);
@@ -102,6 +105,10 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     min: '<path d="M5 18h14"/>',
     max: '<path d="M5 5h14v14H5z"/>',
     x: '<path d="M5 5l14 14M19 5L5 19"/>',
+    copy: '<path d="M9 9h11v12H9zM15 9V3H4v12h5"/>',
+    eraser: '<path d="M8 20l-5-5L14 4l7 7-9 9zM8.500 9.500l7 7M7 20h14"/>',
+    undo: '<path d="M8 5L3 10l5 5M3 10h11q7 0 7 6v3"/>',
+    bin: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>',
   };
 
   /* ---------- sound (off until asked for) ---------- */
@@ -157,6 +164,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     $("#warm").style.opacity = S.warm ? 0.22 : 0;
     $("#dim").style.opacity = S.dim;
     $("#pet").hidden = !S.pet;
+    stage?.colors();
     $$("[data-set]").forEach((b) => {
       const [k, v] = b.dataset.set.split(":");
       b.setAttribute("aria-pressed", v === undefined ? (k === "theme" ? S.theme === "dark" : !!S[k]) : S[k] === v);
@@ -167,7 +175,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     S.wall = w;
     $("#wallimg").hidden = true;
     paint();
-    if (!reduce)
+    arise(0.72, "elastic.out(1,.55)", 0.9);
+    if (!reduce && !stage)
       gsap.fromTo(
         "#wall .ar",
         { scale: 0.9, transformOrigin: "50% 100%" },
@@ -200,7 +209,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     if (reduce) return;
     for (let i = 0; i < 60; i++) {
       const c = make('<i class="conf"></i>');
-      c.style.background = ["#d0861f", "#ffc0b3", "#bcd5f8", "#a8324a", "#a9d8bf"][i % 5];
+      c.style.background = ["var(--accent-fill)", "var(--cream)", "var(--navy)", "var(--accent-fill)", "#fff"][i % 5];
       root.append(c);
       gsap.to(c, {
         x: gsap.utils.random(-innerWidth / 2, innerWidth / 2),
@@ -224,11 +233,10 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
   const apps: Record<string, any> = {
     about: {
       n: "About",
-      c: "#ffc0b3",
-      w: 640,
-      h: 470,
+      w: 760,
+      h: 600,
       html: () =>
-        `<div class="pad hero">${phone ? '<div class="lan"></div>' : `<div class="ph"><img src="${D.avatar}" alt="Cartoon portrait of Satish"></div>`}<div><h3>Hi, I'm Satish</h3><p>${D.summary}</p><p>${D.about.stats.map((s) => `${esc(s.value)} ${esc(s.label.toLowerCase())}`).join(", ")}.</p><p>${esc(D.about.intro[2])}</p><div class="p-acts"><button class="p-btn main" data-app="messages">Ask me something</button><button class="p-btn line" data-app="projects">See projects</button></div></div></div>`,
+        `<div class="pad g12 hero">${phone ? '<div class="lan"></div>' : `<div class="ph"><img src="${D.avatar}" alt="Cartoon portrait of Satish"></div>`}<div class="who"><h3>Hi, I'm Satish</h3><p class="lead">${D.summary}</p><p>${esc(D.about.intro[2])}</p><div class="p-acts"><button class="p-btn main" data-app="messages">Ask me something</button><button class="p-btn line" data-app="projects">See projects</button></div></div><dl class="stats">${D.about.stats.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join("")}</dl><ul class="does">${D.about.skills.map((s) => `<li><b>${esc(s.title)}</b>${esc(s.description)}</li>`).join("")}</ul></div>`,
       init: (el) => {
         const ln = $(".lan", el);
         if (ln) return badge(ln, 78);
@@ -249,11 +257,10 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     },
     projects: {
       n: "Projects",
-      c: "#e8a33d",
-      w: 760,
-      h: 540,
+      w: 880,
+      h: 620,
       html: () =>
-        `<div class="filt" role="group" aria-label="Filter projects">${D.categories.map((c, i) => `<button data-f="${c}" aria-pressed="${!i}">${c}</button>`).join("")}</div><ul class="cards">${D.projects.map((p) => `<li data-c="${p.category}"><button data-p="${p.id}"><img src="${p.image}" alt="">${esc(p.title)}<small>${esc(p.category)}</small></button></li>`).join("")}</ul>`,
+        `<div class="filt" role="group" aria-label="Filter projects">${D.categories.map((c, i) => `<button data-f="${c}" aria-pressed="${!i}">${c}</button>`).join("")}</div><ul class="cards g12">${D.projects.map((p, i) => `<li data-c="${p.category}" class="${i ? "" : "first"}"><button data-p="${p.id}"><span class="fr"><img src="${p.image}" alt=""></span><span class="ct">${esc(p.title)}<small>${esc(p.category)}</small><small class="ds">${esc(p.description)}</small></span></button></li>`).join("")}</ul>`,
       init: (el) => {
         const bd = $(".bd", el),
           li = $$(".cards li", el),
@@ -271,9 +278,12 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
             show(+p.dataset.p, $("img", p));
           }
           if (f) {
+            el.settled?.();
             const st = Flip.getState(li);
             $$("[data-f]", el).forEach((b) => b.setAttribute("aria-pressed", b === f));
             li.forEach((x) => (x.hidden = f.dataset.f !== "All" && x.dataset.c !== f.dataset.f));
+            const top = li.find((x) => !x.hidden);
+            li.forEach((x) => x.classList.toggle("first", x === top));
             Flip.from(st, {
               duration: T(0.5),
               ease: "power3.inOut",
@@ -288,17 +298,15 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     },
     skills: {
       n: "Skills",
-      c: "#a9d8bf",
       w: 640,
       h: 540,
       full: 1,
       html: () =>
-        `<div id="pit" aria-label="Skill bubbles"></div><div id="sinfo" aria-live="polite"><b>Throw the balls around</b><br>Tap one to see where Satish used it.</div>`,
+        `<div id="pit" aria-label="Skill bubbles"></div><div id="sinfo" aria-live="polite"><b>Throw the balls around</b><br>Tap one to see where Satish used it. The strongest colour marks the tools in most projects.</div>`,
       init: bubbles,
     },
     blog: {
       n: "Blog",
-      c: "#fdfaf4",
       w: 720,
       h: 560,
       html: () => `<div class="pad">${postList()}</div>`,
@@ -318,7 +326,6 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     },
     messages: {
       n: "Messages",
-      c: "#bcd5f8",
       w: 460,
       h: 560,
       full: 1,
@@ -327,25 +334,23 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     },
     contact: {
       n: "Contact",
-      c: "#ffc0b3",
       w: 520,
       h: 450,
       html: () =>
-        `<div class="pad tiles">${[
-          ["Email", D.me.email, D.social.email, "#ffc0b3", "contact"],
-          ["Call", D.me.phone, "tel:" + D.me.phone.replace(/\s/g, ""), "#a9d8bf", "phone"],
-          ["LinkedIn", "Work history", D.social.linkedin, "#bcd5f8", "link"],
-          ["GitHub", "Code", D.social.github, "#e8a33d", "terminal"],
+        `<div class="pad g12 tiles">${[
+          ["Email", D.me.email, D.social.email, "contact"],
+          ["Call", D.me.phone, "tel:" + D.me.phone.replace(/\s/g, ""), "phone"],
+          ["LinkedIn", "Work history", D.social.linkedin, "link"],
+          ["GitHub", "Code", D.social.github, "terminal"],
         ]
           .map(
-            ([a, b, h, c, i]) =>
-              `<a href="${esc(h)}" style="background:${c}" ${/^http/.test(h) ? EXT : ""}>${svg(I[i])}<span>${a}<small>${esc(b)}</small></span></a>`,
+            ([a, b, h, i]) =>
+              `<a href="${esc(h)}" ${/^http/.test(h) ? EXT : ""}>${svg(I[i])}<span>${a}<small>${esc(b)}</small></span></a>`,
           )
-          .join("")}</div>`,
+          .join("")}<button class="p-btn line" data-copy="${esc(D.me.email)}">${svg(I.copy)}Copy email address</button></div>`,
     },
     terminal: {
       n: "Terminal",
-      c: "#f3e3cb",
       w: 620,
       h: 430,
       html: () =>
@@ -354,50 +359,31 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     },
     arcade: {
       n: "Arcade",
-      c: "#e8a33d",
-      w: 860,
-      h: 580,
+      w: 1040,
+      h: 680,
       full: 1,
       html: () => `<div class="arc"></div>`,
-      init: (el) => {
-        const a = $(".arc", el),
-          menu = () => {
-            a.innerHTML = `<div class="pick"><button data-g="satish-world"><img src="${BASE}/arcade/satish-world/cover.jpg" alt="">Satish World</button><button data-g="memory-match"><img src="${BASE}/arcade/memory-match/cover.jpg" alt="">Memory Match</button></div>`;
-          };
-        menu();
-        el.nav = (g) => {
-          a.innerHTML = `<iframe src="${BASE}/arcade/${g}/index.html" title="${g === "satish-world" ? "Satish World" : "Memory Match"}"></iframe>`;
-          const f = $("iframe", a);
-          f.onload = () => f.focus();
-        };
-        el.back = () => ($("iframe", a) ? (menu(), true) : false);
-        a.onclick = (e) => {
-          const g = e.target.closest("[data-g]");
-          if (g) el.nav(g.dataset.g);
-        };
-      },
+      init: arcade,
     },
     doodle: {
       n: "Doodle",
-      c: "#bcd5f8",
-      w: 660,
-      h: 520,
+      w: 800,
+      h: 580,
       full: 1,
       html: () =>
-        `<div class="draw"><canvas aria-label="Drawing area"></canvas><div class="tl">${["#1d2033", "#d0861f", "#a8324a", "#27539b", "#2f7f63"].map((c, i) => `<button class="sw" style="background:${c}" data-col="${c}" aria-label="Colour ${i + 1}" aria-pressed="${!i}"></button>`).join("")}<button class="p-btn line" data-clear>Clear</button><button class="p-btn main" data-use>Set as wallpaper</button></div></div>`,
+        `<div class="draw"><div class="sheet"><canvas aria-label="Drawing area"></canvas><i class="ring" hidden></i></div><div class="tl"><div class="gp" role="group" aria-label="Colour">${["#1d2033", "#d0861f", "#a8324a", "#27539b", "#2f7f63"].map((c, i) => `<button class="sw" style="background:${c}" data-col="${c}" aria-label="${["Navy", "Ochre", "Rose", "Blue", "Green"][i]}" aria-pressed="${!i}"></button>`).join("")}</div><button class="tb" data-erase aria-pressed="false">${svg(I.eraser)}Eraser</button><div class="gp" role="group" aria-label="Brush size">${[5, 9, 20].map((n, i) => `<button class="sz" data-size="${n}" aria-label="${["Thin", "Medium", "Thick"][i]}" aria-pressed="${i === 1}"><i style="width:${n + 2}px;height:${n + 2}px"></i></button>`).join("")}</div><button class="tb" data-undo aria-label="Undo" disabled>${svg(I.undo)}</button><button class="tb" data-clear aria-label="Clear the drawing">${svg(I.bin)}</button><button class="p-btn main" data-use>Set as wallpaper</button></div></div>`,
       init: doodle,
     },
     settings: {
       n: "Settings",
-      c: "#a9d8bf",
       w: 520,
       h: 560,
       html: () =>
         `<div class="pad set"><h3>Wallpaper</h3><div class="wl">${walls.map((w) => `<button data-set="wall:${w}" data-wall="${w}" aria-label="${w} wallpaper"><svg viewBox="0 0 60 80" aria-hidden="true"><path d="M0 0h60v80H0z" fill="var(--w1)"/><g fill="none" stroke-width="9"><path d="M8 90V52a22 22 0 0144 0v38" stroke="var(--w3)"/><path d="M17 90V52a13 13 0 0126 0v38" stroke="var(--w2)"/><path d="M26 90V52a4 4 0 018 0v38" stroke="var(--w4)"/></g></svg></button>`).join("")}</div><h3>Accent</h3><div class="ac">${[
-          ["", "#9a5a0c", "Ochre"],
-          ["rose", "#a8324a", "Rose"],
-          ["green", "#23694f", "Green"],
-          ["blue", "#27539b", "Blue"],
+          ["", "#d0861f", "Ochre"],
+          ["rose", "#e0768a", "Rose"],
+          ["green", "#5fae8d", "Green"],
+          ["blue", "#7ea4e8", "Blue"],
         ]
           .map((a) => `<button data-set="accent:${a[0]}" style="background:${a[1]}" aria-label="${a[2]}"></button>`)
           .join(
@@ -405,8 +391,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
           )}</div><h3>System</h3><div class="tg"><button data-set="theme">${svg(I.moon)}Dark mode</button><button data-set="sound">${svg(I.sound)}Sounds</button><button data-set="warm">${svg(I.warm)}Night light</button><button data-drop>${svg(I.drop)}Gravity</button><button data-set="pet">${svg(I.about)}Tiny Satish</button></div><div class="p-acts"><button class="p-btn line" data-do="lock">Lock screen</button></div></div>`,
       init: paint,
     },
-    resume: { n: "Resume", c: "#fdfaf4", go: () => window.open(D.me.resumeUrl, "_blank", "noopener") },
-    quick: { n: "Quick view", c: "#ffc0b3", go: dialog.quickView },
+    resume: { n: "Resume", go: () => window.open(D.me.resumeUrl, "_blank", "noopener") },
+    quick: { n: "Quick view", go: dialog.quickView },
   };
   /** A page that slides over an app's content, used by Projects and Blog. */
   function detail(el: any, backTo: string, onClose?: () => void) {
@@ -414,14 +400,15 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       shown = () => $(".det:not(.out)", el);
     const open = (image, html, from?) => {
       $(".det", el)?.remove();
-      const d = make(
-        `<div class="det" tabindex="-1"><button class="bk">${svg(I.back)}${backTo}</button><img class="im" src="${image}" alt=""><div class="tx">${html}</div></div>`,
+      const d: any = make(
+        `<div class="det" tabindex="-1"><i class="prog"></i><button class="bk">${svg(I.back)}${backTo}</button><div class="imw"><img class="im" src="${image}" alt=""></div><div class="tx">${html}</div></div>`,
       );
       d.style.top = bd.scrollTop + "px";
       d.style.height = bd.clientHeight + "px";
       bd.append(d);
       bd.style.overflow = "hidden";
-      const im = $(".im", d);
+      const im = $(".imw", d);
+      onScroll(d, reduce);
       if (from && !reduce) {
         const a = from.getBoundingClientRect(),
           b = im.getBoundingClientRect();
@@ -459,6 +446,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       if (e.target.closest(".bk")) close();
     });
     el.back = close;
+    el.inner = () => (shown() ? 1 : 0);
     new ResizeObserver(() => {
       const d = $(".det", el);
       if (d) d.style.height = bd.clientHeight + "px";
@@ -473,13 +461,12 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       front: `<img src="${D.avatar}" alt="Cartoon portrait of Satish" draggable="false"><b>${esc(D.me.name)}</b><small>${esc(D.me.title)}</small>`,
       back: `<a href="${D.social.email}">Email</a><a href="${D.me.resumeUrl}" ${EXT}>Resume</a><a href="${D.social.linkedin}" ${EXT}>LinkedIn</a><a href="${D.social.github}" ${EXT}>GitHub</a>`,
     });
-  const glyph = (k) => `<span class="gl" style="background:${apps[k].c}">${svg(I[k])}</span>`;
+  const glyph = (k) => `<span class="gl">${svg(I[k])}</span>`;
   const icon = (k) => `<button class="ic" data-app="${k}">${glyph(k)}<span class="lb">${apps[k].n}</span></button>`;
 
   function bubbles(el) {
     const pit = $("#pit", el),
       info = $("#sinfo", el),
-      cols = ["#ff9f8f", "#e8a33d", "#7fc79d", "#8db6f2", "#ecd3ab"],
       norm = (s) =>
         s
           .toLowerCase()
@@ -491,6 +478,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       pit.append(e);
       return { t, e, i, used, r: 0, lab: e.firstElementChild as HTMLElement, it: null as any };
     });
+    /* one accent: the stronger the colour, the more projects used that tool */
+    const tint = (b) => (b.used.length > 2 ? "var(--accent-fill)" : b.used.length ? "var(--accent-soft)" : "#fdfaf4");
     const pick = (b) => {
       B.forEach((q) => q.e.classList.toggle("sel", q === b));
       beep(400 + b.i * 40, 0.15);
@@ -498,8 +487,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     };
     if (reduce) {
       el.classList.add("still");
-      B.forEach((b, i) => {
-        Object.assign(b.e.style, { width: "92px", height: "92px", backgroundColor: cols[i % 5], fontSize: "14px" });
+      B.forEach((b) => {
+        Object.assign(b.e.style, { width: "92px", height: "92px", backgroundColor: tint(b), fontSize: "14px" });
         b.e.onclick = () => pick(b);
       });
       return;
@@ -522,7 +511,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
         const r = gsap.utils.clamp(29, 62, base * (0.84 + Math.min(b.used.length, 5) * 0.08)),
           s = b.e.style;
         s.width = s.height = r * 2 + "px";
-        s.backgroundColor = cols[b.i % 5];
+        s.backgroundColor = tint(b);
         s.fontSize =
           Math.max(11.5, Math.min(r / 2.9, (r * 3) / Math.max(...b.t.split(" ").map((x) => x.length)))) + "px";
         if (first)
@@ -689,7 +678,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     };
     const C = {
       help: () =>
-        'about, projects, open 3, skills, blog,\ncontact, resume, clear\nwallpaper  next wallpaper\ndark       switch the lights\nplay       start Satish World\nparty      you should try it\ngravity    let go of everything\n<span class="c">sudo hire satish</span>',
+        'about, projects, open 3, skills, blog,\ncontact, resume, clear\nwallpaper  next wallpaper\ndark       switch the lights\nride       start Satish Rides\nplay       start Satish World\nparty      you should try it\ngravity    let go of everything\n<span class="c">sudo hire satish</span>',
       about: () => D.summary,
       projects: () => D.projects.map((p, i) => `${String(i + 1).padStart(2)}  ${esc(p.title)}`).join("\n"),
       ls: () => C.projects(),
@@ -714,6 +703,10 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       play: () => {
         openApp("arcade", null, "satish-world");
         return "Starting Satish World";
+      },
+      ride: () => {
+        openApp("arcade", null, "satish-rides");
+        return "Starting Satish Rides";
       },
       party: () => {
         party();
@@ -769,64 +762,129 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
   }
   function doodle(el) {
     const c = $("canvas", el),
-      g = c.getContext("2d");
+      g = c.getContext("2d"),
+      ring = $(".ring", el),
+      PAPER = "#fdfaf4",
+      past: HTMLCanvasElement[] = [];
     let col = "#1d2033",
+      width = 9,
+      erase = false,
       last = null,
+      mid = null,
       drawn = 0;
+    const copy = () => {
+      const o = Object.assign(document.createElement("canvas"), { width: c.width, height: c.height });
+      o.getContext("2d").drawImage(c, 0, 0);
+      return o;
+    };
+    const blank = () => {
+      g.fillStyle = PAPER;
+      g.fillRect(0, 0, c.width, c.height);
+    };
     const fit = () => {
       const w = c.clientWidth,
         h = c.clientHeight;
       if (!w || !h || (c.width === w * 2 && c.height === h * 2)) return;
-      const old = drawn ? Object.assign(document.createElement("canvas"), { width: c.width, height: c.height }) : null;
-      if (old) old.getContext("2d").drawImage(c, 0, 0);
+      const old = drawn ? copy() : null;
       c.width = w * 2;
       c.height = h * 2;
-      g.fillStyle = "#fdfaf4";
-      g.fillRect(0, 0, c.width, c.height);
+      blank();
       if (old) g.drawImage(old, 0, 0);
       g.lineCap = g.lineJoin = "round";
     };
     new ResizeObserver(fit).observe(c);
     fit();
-    const pt = (e) => {
+    const undo = $("[data-undo]", el),
+      keep = () => {
+        past.push(copy());
+        if (past.length > 12) past.shift();
+        undo.disabled = false;
+      },
+      back = () => {
+        const o = past.pop();
+        undo.disabled = !past.length;
+        if (!o) return;
+        blank();
+        g.drawImage(o, 0, 0);
+        beep(420);
+      };
+    const wide = () => (erase ? width * 2.6 : width);
+    const pt = (e): [number, number] => {
       const r = c.getBoundingClientRect();
       return [((e.clientX - r.left) * c.width) / r.width, ((e.clientY - r.top) * c.height) / r.height];
     };
-    const line = (a, b) => {
-      g.strokeStyle = col;
-      g.lineWidth = 16;
+    /* curves through the midpoints, so fast strokes stay smooth */
+    const line = (p) => {
+      const m = [(last[0] + p[0]) / 2, (last[1] + p[1]) / 2];
+      g.strokeStyle = erase ? PAPER : col;
+      g.lineWidth = wide() * 2;
       g.beginPath();
-      g.moveTo(...a);
-      g.lineTo(b[0] + 0.1, b[1]);
+      g.moveTo(mid[0], mid[1]);
+      g.quadraticCurveTo(last[0], last[1], m[0] + 0.1, m[1]);
       g.stroke();
+      last = p;
+      mid = m;
       drawn = 1;
     };
+    const show = (e) => {
+      const r = c.getBoundingClientRect(),
+        d = wide();
+      ring.hidden = false;
+      ring.style.cssText = `width:${d}px;height:${d}px;transform:translate(${e.clientX - r.left - d / 2}px,${e.clientY - r.top - d / 2}px)`;
+      ring.classList.toggle("er", erase);
+    };
     c.onpointerdown = (e) => {
+      if (last) return;
       c.setPointerCapture(e.pointerId);
-      last = pt(e);
-      line(last, last);
+      keep();
+      last = mid = pt(e);
+      line(last);
+      show(e);
     };
     c.onpointermove = (e) => {
+      if (e.pointerType === "mouse" || last) show(e);
       if (!last) return;
-      for (const q of e.getCoalescedEvents?.() || [e]) {
-        const p = pt(q);
-        line(last, p);
-        last = p;
-      }
+      const steps = e.getCoalescedEvents?.() ?? [];
+      for (const q of steps.length ? steps : [e]) line(pt(q));
     };
-    c.onpointerup = c.onpointercancel = () => (last = null);
+    c.onpointerup = c.onpointercancel = (e) => {
+      last = null;
+      if (e.pointerType !== "mouse") ring.hidden = true;
+    };
+    c.onpointerleave = () => {
+      if (!last) ring.hidden = true;
+    };
+    const rub = (on: boolean) => {
+      erase = on;
+      $("[data-erase]", el).setAttribute("aria-pressed", on);
+      $$(".sw", el).forEach((b) => b.setAttribute("aria-pressed", !on && b.dataset.col === col));
+    };
+    el.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        back();
+      } else if (e.key.toLowerCase() === "e" && !e.ctrlKey && !e.metaKey) rub(!erase);
+    });
     $(".tl", el).onclick = (e) => {
-      const s = e.target.closest("[data-col]");
+      const at = (q) => e.target.closest(q),
+        s = at("[data-col]"),
+        z = at("[data-size]");
       if (s) {
         col = s.dataset.col;
-        $$(".sw", el).forEach((b) => b.setAttribute("aria-pressed", b === s));
+        rub(false);
       }
-      if (e.target.closest("[data-clear]")) {
-        g.fillStyle = "#fdfaf4";
-        g.fillRect(0, 0, c.width, c.height);
+      if (z) {
+        width = +z.dataset.size;
+        $$(".sz", el).forEach((b) => b.setAttribute("aria-pressed", b === z));
+      }
+      if (at("[data-erase]")) rub(!erase);
+      if (at("[data-undo]")) back();
+      if (at("[data-clear]")) {
+        if (drawn) keep();
+        blank();
         drawn = 0;
       }
-      if (e.target.closest("[data-use]")) {
+      if (at("[data-use]")) {
         const im = $("#wallimg");
         im.src = c.toDataURL("image/jpeg", 0.9);
         im.hidden = false;
@@ -835,6 +893,84 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
         goHome();
       }
     };
+  }
+  /** The game shelf. Both games are 3D; browsers without 3D get the flat Satish World in a frame. */
+  function arcade(el) {
+    const a = $(".arc", el),
+      games = [
+        ["satish-rides", "Satish Rides", "A 3D ride past every project"],
+        ["satish-world", "Satish World", "Run, jump and raise every project"],
+      ],
+      flat = () => {
+        el.classList.remove("play");
+        a.innerHTML = `<iframe src="${BASE}/arcade/satish-world/index.html" title="Satish World"></iframe>`;
+        const f = $("iframe", a);
+        f.onload = () => f.focus();
+        mark();
+      },
+      frameGame = () => $("iframe", a)?.contentWindow?.P;
+    let ride: Ride | null = null,
+      turn = 0;
+    const leave = () => {
+      turn++;
+      ride?.destroy();
+      ride = null;
+      el.playing = 0;
+      el.classList.remove("play");
+    };
+    const menu = () => {
+      leave();
+      a.innerHTML = `<div class="pick">${games.map(([k, n, t]) => `<button data-g="${k}"><img src="${BASE}/arcade/${k}/cover.jpg" alt=""><span>${n}<small>${t}</small></span></button>`).join("")}</div>`;
+      mark();
+    };
+    el.nav = async (k) => {
+      if (!games.some((q) => q[0] === k)) return;
+      leave();
+      const mine = turn;
+      el.playing = 1;
+      const world = k === "satish-world";
+      el.classList.add("play");
+      mark();
+      a.innerHTML = `<div class="wait" role="status">Loading ${world ? "the world" : "the bike"}</div>`;
+      try {
+        const mount = world ? (await import("./platform")).mountWorld : (await import("./bike")).mountRide;
+        if (mine !== turn || !el.isConnected) return;
+        const host = make('<div class="rhost"></div>');
+        a.replaceChildren(host);
+        const got = await mount(host, {
+          content: D,
+          reduce,
+          active: () =>
+            el.isConnected && !el.dataset.hid && !document.hidden && cur === "arcade" && !root.classList.contains("locked") && !root.classList.contains("sw") && !shadeOn && !searchOn && !dialog.isOpen(),
+          audio: () => (S.sound ? (ac = ac || new AudioContext()) : null),
+          buzz: (n) => navigator.vibrate?.(n),
+          changed: () => later(settle),
+        });
+        if (mine !== turn || !el.isConnected) return got.destroy();
+        ride = got;
+        el.ride = got;
+      } catch (e) {
+        console.error(e);
+        if (mine !== turn) return;
+        if (world) return flat();
+        menu();
+        note("This browser could not start the 3D game. Satish World works without 3D.", 5200);
+      }
+    };
+    el.inner = () => (el.playing ? 1 + (ride ? ride.layers() : frameGame()?.isOpen() ? 1 : 0) : 0);
+    el.back = () => {
+      if (!el.playing) return false;
+      if (ride?.layers()) ride.pause();
+      else if (frameGame()?.isOpen()) frameGame().close();
+      else menu();
+      return true;
+    };
+    el.dispose = leave;
+    a.onclick = (e) => {
+      const g = e.target.closest("[data-g]");
+      if (g) el.nav(g.dataset.g);
+    };
+    menu();
   }
 
   /* ---------- shells ---------- */
@@ -854,18 +990,20 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
   const main = ["projects", "messages", "contact", "resume"],
     rest = ["about", "skills", "blog", "terminal", "arcade", "doodle", "settings", "quick"];
   function shell() {
-    root.className = "sos " + (phone ? "phone" : "desk") + (root.classList.contains("locked") ? " locked" : "");
+    root.className = "sos " + (phone ? "phone" : "desk") + ["locked", "relief"].map((c) => (root.classList.contains(c) ? " " + c : "")).join("");
     $("#dots")?.remove();
     if (phone) {
-      home.innerHTML = `<div class="pg"><div class="two">${clockW}${projW}</div><ul class="grid">${rest.map((k) => `<li>${icon(k)}</li>`).join("")}</ul></div><div class="pg b"><button class="wg wide" data-app="blog" data-arg="${D.blogs[0].url}">${esc(D.blogs[0].title)}<small>Latest post, ${esc(D.blogs[0].readTime)}</small></button><button class="wg wide game" data-app="arcade" data-arg="satish-world">${drawSatish("jump")}<span>Play Satish World<small>Run, jump and find all ten projects</small></span></button></div>`;
+      home.innerHTML = `<div class="pg"><div class="intro"><h2>${esc(D.me.name)}</h2><p>${esc(D.me.title)}, ${esc(D.me.location)}</p></div><div class="two">${clockW}${projW}</div><ul class="grid">${rest.map((k) => `<li>${icon(k)}</li>`).join("")}</ul></div><div class="pg b"><button class="wg wide" data-app="blog" data-arg="${D.blogs[0].url}">${esc(D.blogs[0].title)}<small>Latest post, ${esc(D.blogs[0].readTime)}</small></button><button class="wg wide game" data-app="arcade" data-arg="satish-rides"><img src="${BASE}/arcade/satish-rides/cover.jpg" alt=""><span>Satish Rides<small>A 3D ride past every project</small></span></button><button class="wg wide" data-app="arcade" data-arg="satish-world">Satish World<small>Run, jump and find all ten projects</small></button></div>`;
       dock.innerHTML = main.map(icon).join("");
       home.after(make('<div id="dots" aria-hidden="true"><i class="on"></i><i></i></div>'));
       home.onscroll = () => {
         const i = Math.round(home.scrollLeft / home.clientWidth);
         $$("#dots i").forEach((d, j) => d.classList.toggle("on", i === j));
+        /* the relief behind slides at its own depth as the pages move */
+        if (!reduce) stage?.look((home.scrollLeft / home.clientWidth) * 120, 0);
       };
     } else {
-      home.innerHTML = `<div class="lan"></div><div class="wgs">${clockW}${projW}</div>`;
+      home.innerHTML = `<div class="intro"><h2>${esc(D.me.name)}</h2><p>${esc(D.me.title)} in ${esc(D.me.location)}. ${D.summary}</p><div class="p-acts"><button class="p-btn main" data-app="projects">See projects</button><a class="p-btn" href="${D.social.email}">Email Satish</a></div></div><div class="lan"></div><div class="wgs">${clockW}${projW}</div>`;
       badge($(".lan", home), 96);
       home.onscroll = null;
       dock.innerHTML = [
@@ -955,6 +1093,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     $$("#dock .ic").forEach((b) => b.classList.toggle("run", !!run[b.dataset.app]));
     for (const k in run) run[k].el.classList.toggle("topw", k === cur);
     root.classList.toggle("inapp", phone && !!cur);
+    root.classList.toggle("ingame", phone && cur === "arcade" && run.arcade.el.classList.contains("play"));
+    later(settle);
     [home, dock, $("#pet"), $("#pile")].forEach((e) => e && (e.inert = phone && !!cur));
   };
   function iconRect(k) {
@@ -981,13 +1121,14 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       r = src ? src.getBoundingClientRect() : iconRect(k);
     if (fresh) {
       const el = make(
-        `<section class="app" tabindex="-1" role="region" aria-label="${a.n}"><div class="cover" style="background:${a.c}">${svg(I[k])}</div><header><h2>${a.n}</h2><button class="wb" data-w="min" aria-label="Minimise ${a.n}">${svg(I.min)}</button><button class="wb" data-w="max" aria-label="Maximise ${a.n}">${svg(I.max)}</button><button class="wb" data-w="x" aria-label="Close ${a.n}">${svg(I.x)}</button></header><div class="bd ${a.full ? "full" : ""}">${a.html()}</div><i class="rs"></i></section>`,
+        `<section class="app" tabindex="-1" role="region" aria-label="${a.n}"><div class="cover"><span class="gl">${svg(I[k])}</span></div><header><h2>${a.n}</h2><button class="wb" data-w="min" aria-label="Minimise ${a.n}">${svg(I.min)}</button><button class="wb" data-w="max" aria-label="Maximise ${a.n}">${svg(I.max)}</button><button class="wb" data-w="x" aria-label="Close ${a.n}">${svg(I.x)}</button></header><div class="bd ${a.full ? "full" : ""}">${a.html()}</div><i class="rs"></i></section>`,
       );
       layer.append(el);
       w = run[k] = { k, el };
       if (!phone) place(w);
       a.init?.(el);
       wire(w);
+      onScroll($(".bd", el), reduce, el);
     }
     const el = w.el,
       prev = cur;
@@ -995,10 +1136,10 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     delete el.dataset.hid;
     el.inert = false;
     cur = k;
+    if (fresh && arg === undefined) reveal(el, reduce);
     if (arg !== undefined && el.nav) el.nav(arg);
     if (phone) {
       if (root.classList.contains("sw")) leaveSwitch();
-      if (!history.state?.app) history.pushState({ app: 1 }, "");
       if (prev !== k) {
         for (const j in run) if (j !== k) hideEl(run[j]);
         const W = innerWidth,
@@ -1012,10 +1153,12 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
         );
         gsap.fromTo($(".cover", el), { opacity: 1 }, { opacity: 0, duration: T(0.32), delay: T(0.06) });
         gsap.to([home], { scale: 0.88, opacity: 0, duration: T(0.3) });
-        if (!hinted) {
-          hinted = true;
-          later(() => cur && note("Swipe up from the bottom to go home. Hold halfway for recent apps.", 4600, 1), 1500);
-        }
+        if (!hinted)
+          later(() => {
+            if (hinted || !cur || root.classList.contains("ingame")) return;
+            hinted = true;
+            note("Swipe up from the bottom or press Back to go home. Hold halfway for recent apps.", 4600, 1);
+          }, 1500);
       }
     } else if (fresh || w.hid) {
       const p = w.hid ? w.pos : { x: prop(el, "x"), y: prop(el, "y") };
@@ -1052,14 +1195,50 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
   let hinted = false,
     welcomed = false,
     unlocking = false,
-    skipPop = 0;
-  const popState = () => {
-    if (history.state?.app) {
-      skipPop++;
-      history.back();
+    going = false;
+  /**
+   * The back button. Every open thing (a menu, a sheet, a dialog, a page inside an app, the app itself)
+   * is one step in the browser history, so Back closes the top one and leaves the site only from the home screen.
+   */
+  const backable = () => phone || matchMedia("(pointer:coarse)").matches,
+    layers = () =>
+      root.classList.contains("locked")
+        ? Number(dialog.isOpen())
+        : Number(!ctx.hidden) +
+          Number(dialog.isOpen()) +
+          Number(!!searchOn) +
+          Number(!!shadeOn) +
+          Number(root.classList.contains("sw")) +
+          (cur ? run[cur].el.inner?.() || 0 : 0) +
+          (phone ? Number(!!cur) : Object.values(run).filter((w) => !w.hid).length) +
+          Number(!!pile);
+  function closeTop() {
+    if (!ctx.hidden) ctx.hidden = true;
+    else if (dialog.isOpen()) dialog.close();
+    else if (searchOn) closeSearch();
+    else if (shadeOn) closeShade();
+    else if (root.classList.contains("sw")) leaveSwitch(1);
+    else if (cur) {
+      if (run[cur].el.back?.()) return;
+      if (phone) goHome();
+      else closeApp(run[cur]);
+    } else if (pile) restore();
+  }
+  /** Brings the browser history in line with what is open. */
+  function settle() {
+    if (going || stop.signal.aborted || !backable()) return;
+    const n = layers(),
+      d = history.state?.d || 0;
+    if (n > d) {
+      /* browsers skip steps added without a touch, so wait for the next one */
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;
+      for (let i = d + 1; i <= n; i++) history.pushState({ d: i }, "");
+    } else if (n < d) {
+      going = true;
+      history.go(n - d);
     }
-  };
-  function goHome(fromPop?: number) {
+  }
+  function goHome() {
     if (!phone) {
       Object.values(run).forEach((w) => !w.hid && minimise(w));
       return;
@@ -1072,7 +1251,6 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       W = innerWidth,
       H = innerHeight;
     cur = null;
-    if (!fromPop) popState();
     beep(440);
     el.inert = true;
     el.dataset.hid = 1;
@@ -1093,21 +1271,20 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     mark();
   }
   on(window, "popstate", () => {
-    if (skipPop) {
-      skipPop--;
-      return;
+    if (going) going = false;
+    else if (backable()) {
+      const want = history.state?.d || 0;
+      for (let n = 12; n && layers() > want; n--) closeTop();
     }
-    if (!phone) return;
-    if (cur && run[cur].el.back?.()) {
-      history.pushState({ app: 1 }, "");
-      syncRoute();
-      return;
-    }
-    goHome(1);
+    syncRoute();
+    settle();
   });
+  for (const type of ["click", "pointerup", "keyup"]) on(window, type, () => later(settle));
+  on(root, "close", () => later(settle), true);
   function closeApp(w: Win, fly?: number) {
     const el = w.el;
     if (!phone) flat(w, pile);
+    el.dispose?.();
     delete run[w.k];
     if (cur === w.k) cur = phone ? null : topMost();
     el.inert = true;
@@ -1433,25 +1610,64 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       if (!w.pb) Phys.cast(el, x + el.offsetWidth / 2, y + el.offsetHeight / 2, 0);
     }
   });
+  /* the 3D wall loads after the page is up; the drawn one underneath stays as the fallback */
+  let stage: Backdrop | null = null;
+  const up = [1, 1, 1, 1];
+  function arise(from: number, ease: string, duration: number, delay = 0) {
+    if (reduce || !stage) return;
+    gsap.killTweensOf(up);
+    for (let i = 0; i < 4; i++)
+      gsap.fromTo(up, { [i]: from }, { [i]: 1, duration, delay: delay + i * 0.07, ease, overwrite: false, onUpdate: () => stage?.rise(up) });
+  }
+  function raise() {
+    try {
+      const c = make('<canvas id="gl" aria-hidden="true"></canvas>') as HTMLCanvasElement;
+      $("#wall").after(c);
+      stage = createBackdrop(c, root, () => phone, {
+        ready: () => root.classList.add("relief"),
+        lost() {
+          root.classList.remove("relief");
+          stage?.destroy();
+          stage = null;
+          relight();
+          c.remove();
+        },
+      });
+      if (!stage) return c.remove();
+      stage.sun(Lt.x, Lt.y);
+      stage.draw();
+    } catch {
+      $("#gl")?.remove();
+      stage = null;
+    }
+  }
+  onTick(() => {
+    if (stage && !(phone && cur && !root.classList.contains("sw")) && $("#wallimg").hidden) stage.draw();
+  });
   /* the sun is a real light: move it and every shadow moves */
   const sun = $("#sun"),
     pool = $("#pool"),
     Lt = Phys.light;
   let sv: any = null,
     sd2: any = null,
-    dirty = 1;
+    dirty = 1,
+    beat = 0,
+    shade2 = 1;
+  let sunMoved = false;
   function relight() {
     dirty = 1;
   }
-  function putSun(x, y) {
+  const slim = () => !phone && innerWidth < 1100;
+  function putSun(x, y, own = true) {
+    sunMoved = own;
     Lt.x = gsap.utils.clamp(20, innerWidth - 20, x);
-    Lt.y = gsap.utils.clamp(phone || innerWidth < 1000 ? 20 : 66, innerHeight - 30, y);
+    Lt.y = gsap.utils.clamp(phone || slim() ? 20 : 66, innerHeight - 30, y);
     dirty = 1;
   }
   const dawn = () => {
-    root.toggleAttribute("data-narrow", !phone && innerWidth < 1000);
-    if (!phone && innerWidth < 1000) return putSun(innerWidth * 0.4, 23);
-    return phone ? putSun(124, 22) : putSun(innerWidth * 0.075, innerHeight * 0.2);
+    root.toggleAttribute("data-narrow", slim());
+    if (slim()) return putSun(innerWidth * 0.4, 23, false);
+    return phone ? putSun(124, 22, false) : putSun(innerWidth * 0.075, innerHeight * 0.2, false);
   };
   onTick((_, dt) => {
     if (sv && !sd2) {
@@ -1465,17 +1681,23 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       sv.y *= 0.955;
       if (Math.hypot(sv.x, sv.y) < 0.1) sv = null;
     }
-    if (!dirty) return;
-    dirty = 0;
-    const t = `translate(${Lt.x.toFixed(1)}px,${Lt.y.toFixed(1)}px)`;
-    sun.style.transform = t;
-    pool.style.transform = t;
+    if (dirty) {
+      const t = `translate(${Lt.x.toFixed(1)}px,${Lt.y.toFixed(1)}px)`;
+      sun.style.transform = t;
+      stage?.sun(Lt.x, Lt.y);
+      pool.style.transform = t;
+      dirty = 0;
+      shade2 = 1;
+    }
+    /* repainting every small shadow is the slow part, so those follow at a third of the rate */
+    if (!shade2 || ++beat % 3) return;
+    shade2 = 0;
     Phys.castAll([...$$(".wg,.ic .gl", home), dock, ...$$(".gl", dock)]);
     const cx = innerWidth / 2 - Lt.x,
       cy = innerHeight * 0.75 - Lt.y,
       d = Math.hypot(cx, cy) || 1,
       f = gsap.utils.clamp(0.4, 1.3, d / 600);
-    $$("#wall .sd").forEach((g, i) =>
+    if (!stage) $$("#wall .sd").forEach((g, i) =>
       g.setAttribute(
         "transform",
         `translate(${((cx / d) * f * (20 + i * 5)).toFixed(1)} ${((cy / d) * f * (20 + i * 5)).toFixed(1)})`,
@@ -1825,7 +2047,6 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       w.el.dataset.hid = 1;
     });
     if (toHome) {
-      if (cur) popState();
       cur = null;
       gsap.to(home, { opacity: 1, scale: 1, duration: T(0.35) });
     }
@@ -1852,7 +2073,6 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       overwrite: true,
     });
     gsap.set(home, { opacity: 0 });
-    if (!history.state?.app) history.pushState({ app: 1 }, "");
     mark();
   }
   let sd = null;
@@ -1893,16 +2113,12 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     if (dy < -90 && c) {
       closeApp(c, 1);
       cards.splice(s.i, 1);
-      if (!cards.length) {
-        if (history.state?.app) popState();
-        return leaveSwitch(1);
-      }
+      if (!cards.length) return leaveSwitch(1);
       off = Math.min(off, cards.length - 1);
       lay();
     } else lay();
   };
   $("#closeall").onclick = () => {
-    popState();
     cards.slice().forEach((w, i) => later(() => closeApp(w, 1), T(1) * i * 70));
     cards = [];
     cur = null;
@@ -2094,6 +2310,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     let sel = 0;
     const all: { k: string; t: string; x?: string; f: () => void }[] = [
       ...Object.keys(apps).map((k) => ({ k, t: apps[k].n, f: () => openApp(k) })),
+      { k: "arcade", t: "Satish Rides", x: "bike game 3d play", f: () => openApp("arcade", null, "satish-rides") },
+      { k: "arcade", t: "Satish World", x: "game play platform", f: () => openApp("arcade", null, "satish-world") },
       ...D.projects.map((p) => ({
         k: "projects",
         t: p.title,
@@ -2224,11 +2442,9 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       openSearch();
     }
     if (e.key === "Escape" && !dialog.isOpen()) {
-      if (!ctx.hidden) ctx.hidden = true;
-      else if (searchOn) closeSearch();
-      else if (shadeOn) closeShade();
-      else if (root.classList.contains("sw")) leaveSwitch(1);
-      else if (cur && !run[cur].el.back?.() && phone) goHome();
+      const sheet = !ctx.hidden || searchOn || shadeOn || root.classList.contains("sw");
+      if (sheet || phone) closeTop();
+      else if (cur) run[cur].el.back?.();
     }
   });
   on(root, "click", (e) => {
@@ -2251,6 +2467,11 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
         a.dataset.arg,
       );
     }
+    const cp = e.target.closest("[data-copy]");
+    if (cp)
+      (navigator.clipboard?.writeText(cp.dataset.copy) ?? Promise.reject())
+        .then(() => note("Email address copied."))
+        .catch(() => note(cp.dataset.copy, 6000));
     if (e.target.closest("[data-do=lock]")) lock();
   });
 
@@ -2264,7 +2485,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       "Try Gravity in the control centre.",
       "Psst. Try the Skills app and throw the balls.",
       "Ask me anything in Messages.",
-      "My games are in the Arcade.",
+      "Take the bike out. It is in the Arcade.",
       "Draw your own wallpaper in Doodle.",
       'Type "party" in the Terminal.',
     ];
@@ -2536,8 +2757,10 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
         gsap.killTweensOf("#unl");
       },
     });
+    arise(0, "back.out(1.15)", 1.15, 0.15);
     if (!reduce) {
-      gsap.from("#wall .ar", { y: 260, duration: 1, stagger: 0.07, delay: 0.2, ease: "back.out(1.2)" });
+      if (!stage) gsap.from("#wall .ar", { y: 260, duration: 1, stagger: 0.07, delay: 0.2, ease: "back.out(1.2)" });
+      gsap.from("#home .intro > *", { y: 34, opacity: 0, duration: 0.8, stagger: 0.09, delay: 0.28, ease: "power3.out", clearProps: "transform,opacity" });
       gsap.from("#home .wg,#home .ic,#dock .ic", {
         scale: 0.4,
         opacity: 0,
@@ -2551,13 +2774,6 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     }
     if (!welcomed) {
       welcomed = true;
-      if (!phone)
-        later(
-          () => {
-            if (!Object.keys(run).length) openApp("about");
-          },
-          T(1) * 900,
-        );
       later(() => say(tips[0], 4200), T(1) * (phone ? 1700 : 2400));
     }
   }
@@ -2605,25 +2821,33 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     r.style.strokeWidth = "5";
     a.append(r);
   });
+  const gaze = { x: 0, y: 0 };
   if (!reduce) {
     const q = $$("#wall .ar").map((a): [gsap.QuickToFunc, number] => [
       gsap.quickTo(a, "x", { duration: 0.9, ease: "power3" }),
       +a.dataset.d,
     ]);
     on(window, "pointermove", (e) => {
-      if (e.pointerType === "mouse") q.forEach(([f, d]) => f((0.5 - e.clientX / innerWidth) * d * 2));
+      if (e.pointerType !== "mouse") return;
+      if (stage) {
+        gsap.to(gaze, { x: (e.clientX / innerWidth - 0.5) * 150, y: (e.clientY / innerHeight - 0.5) * 80, duration: 1.1, ease: "power3.out", overwrite: true, onUpdate: () => stage?.look(gaze.x, gaze.y) });
+      } else q.forEach(([f, d]) => f((0.5 - e.clientX / innerWidth) * d * 2));
+      shine(e);
     });
   }
   on(window, "resize", () => {
     restore(1);
     const p = phoneMQ.matches;
-    if (p !== phone || root.hasAttribute("data-narrow") !== (!p && innerWidth < 1000)) later(dawn);
+    if (p !== phone || root.hasAttribute("data-narrow") !== (!p && innerWidth < 1100) || !sunMoved) later(dawn);
     else putSun(Lt.x, Lt.y);
+    if (p === phone) stage?.resize();
     if (p !== phone) {
-      Object.values(run).forEach((w) => w.el.remove());
+      Object.values(run).forEach((w) => {
+        w.el.dispose?.();
+        w.el.remove();
+      });
       for (const k in run) delete run[k];
       cur = null;
-      popState();
       SW.hidden = true;
       shadeOn = 0;
       veil.hidden = true;
@@ -2631,6 +2855,7 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
       gsap.set(shade, { clearProps: "all" });
       gsap.set(home, { clearProps: "all" });
       phone = p;
+      stage?.resize();
       shell();
     } else if (!phone) {
       const a = area();
@@ -2652,13 +2877,14 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     S.theme = "dark";
     S.wall = "dusk";
   }
-  if (history.state?.app) history.replaceState(null, "");
+  history.replaceState({ d: 0 }, "");
   document.documentElement.classList.add("sos-page");
   if (!start.app || phone) history.replaceState(history.state, "", BASE + "/");
   dawn();
   shell();
   paint();
   measure();
+  later(raise, 60);
   K.x = floor.l;
   K.y = floor.y;
   document.fonts.ready.then(() => !stop.signal.aborted && measure());
@@ -2681,6 +2907,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     putSun,
     run,
     openApp,
+    settle,
+    layers,
     goHome,
     enterSwitch,
     pet: K,
@@ -2696,6 +2924,8 @@ export function createOS(root: HTMLElement, start: Route, onRoute: (route: Route
     },
     destroy() {
       stop.abort();
+      Object.values(run).forEach((w) => w.el.dispose?.());
+      stage?.destroy();
       timers.forEach((id) => clearTimeout(id));
       ticks.forEach((fn) => gsap.ticker.remove(fn));
       gsap.killTweensOf($$("*"));

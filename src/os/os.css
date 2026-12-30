@@ -41,7 +41,7 @@ html.sos-page,
   -webkit-text-size-adjust: 100%;
 }
 .sos {
-  font: 400 16px/1.5 var(--body);
+  font: 400 var(--t-2) / 1.5 var(--body);
   color: var(--ink);
   background: var(--paper);
   -webkit-tap-highlight-color: transparent;
@@ -98,7 +98,7 @@ html.sos-page,
   border-radius: var(--r);
   background: var(--bar-bg);
   color: var(--bar-ink);
-  font: 600 15px/1.2 var(--body);
+  font: 600 var(--t-2) / 1.2 var(--body);
   text-decoration: none;
   transition:
     transform 0.15s,
@@ -160,11 +160,11 @@ html.sos-page,
   padding: 26px clamp(18px, 4vw, 34px) 32px;
 }
 .sos .p-in h2 {
-  font: 700 clamp(26px, 5vw, 36px) / 1.12 var(--display);
+  font: 700 var(--t-6) / 1.12 var(--display);
   padding-right: 52px;
 }
 .sos .p-in h3 {
-  font: 700 21px/1.25 var(--display);
+  font: 700 var(--t-4) / 1.25 var(--display);
   margin: 30px 0 10px;
 }
 .sos .p-in p {
@@ -194,7 +194,7 @@ html.sos-page,
   padding: 4px 12px;
   border-radius: 99px;
   box-shadow: inset 0 0 0 1.5px var(--line);
-  font-size: 14px;
+  font-size: var(--t-1);
 }
 .sos .p-acts {
   display: flex;
@@ -240,7 +240,7 @@ html.sos-page,
 .sos .p-list small {
   display: block;
   font-weight: 400;
-  font-size: 14px;
+  font-size: var(--t-1);
   color: var(--muted);
 }
 .sos .p-toast {
@@ -296,6 +296,19 @@ html.sos-page,
   --navy: #1d2033;
   --cream: #f3e3cb;
   --amber: #f0b45c;
+  /* one accent: --accent for text and buttons, --accent-fill for large areas, --accent-soft for tints */
+  --accent-fill: #d0861f;
+  --accent-soft: #f0cf9c;
+  /* type scale, a major third from 16px */
+  --t-1: 0.875rem;
+  --t-2: 1rem;
+  --t-3: 1.1875rem;
+  --t-4: 1.375rem;
+  --t-5: 1.75rem;
+  --t-6: 2.125rem;
+  --t-7: clamp(2.5rem, 1.9rem + 2.4vw, 3.25rem);
+  --t-8: clamp(3.25rem, 1.4rem + 4.9vw, 6.25rem);
+  --gap: 20px;
   --glass: #fdfaf4d9;
   --display: "Familjen Grotesk", sans-serif;
   --body: "Familjen Grotesk", sans-serif;
@@ -303,8 +316,8 @@ html.sos-page,
   --r: 12px;
   --w1: #bcd5f8;
   --w2: #f1f6fb;
-  --w3: #d0861f;
-  --w4: #ffc0b3;
+  --w3: var(--accent-fill);
+  --w4: #d3e3f9;
   --on-wall: #1d2033;
   --shadow: #1d203340;
   --top: 44px;
@@ -328,34 +341,40 @@ html.sos-page,
 .sos [data-wall="dusk"] {
   --w1: #2b3563;
   --w2: #3e4a80;
-  --w3: #d0861f;
-  --w4: #e58a78;
+  --w3: var(--accent-fill);
+  --w4: #56649f;
   --on-wall: #f6efe2;
 }
 .sos[data-wall="mint"],
 .sos [data-wall="mint"] {
   --w1: #bfe3cf;
   --w2: #eef8f0;
-  --w3: #2f7f63;
-  --w4: #ffd58a;
+  --w3: var(--accent-fill);
+  --w4: #d3ebdc;
   --on-wall: #1d2033;
 }
 .sos[data-wall="blush"],
 .sos [data-wall="blush"] {
   --w1: #ffc0b3;
   --w2: #fff1e6;
-  --w3: #a8324a;
-  --w4: #bcd5f8;
+  --w3: var(--accent-fill);
+  --w4: #ffdacd;
   --on-wall: #1d2033;
 }
 .sos[data-accent="rose"] {
   --accent: #a8324a;
+  --accent-fill: #e0768a;
+  --accent-soft: #f4c4cd;
 }
 .sos[data-accent="green"] {
   --accent: #23694f;
+  --accent-fill: #5fae8d;
+  --accent-soft: #bfe0d0;
 }
 .sos[data-accent="blue"] {
   --accent: #27539b;
+  --accent-fill: #7ea4e8;
+  --accent-soft: #c9daf8;
 }
 .sos[data-theme="dark"][data-accent="rose"] {
   --accent: #ff9d92;
@@ -479,7 +498,7 @@ html.sos-page,
   justify-items: center;
   gap: 6px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--t-1);
   line-height: 1.1;
   color: var(--on-wall);
   touch-action: manipulation;
@@ -541,7 +560,7 @@ html.sos-page,
   padding: 6px 10px;
   border-radius: 11px;
   background: var(--panel);
-  font-size: 14px;
+  font-size: var(--t-1);
   line-height: 1.2;
 }
 .sos .wg.wide {
@@ -549,30 +568,28 @@ html.sos-page,
   padding: 14px 16px;
   min-height: 104px;
   font-weight: 700;
-  font-size: 17px;
+  font-size: var(--t-3);
   line-height: 1.25;
 }
 .sos .wg.wide small {
   display: block;
   margin-top: 6px;
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--t-1);
   color: var(--muted);
 }
 .sos .wg.game {
-  background: #ffd9a8;
-  color: #1d2033;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  padding: 0;
+  min-height: 0;
 }
-.sos .wg.game small {
-  color: #4b4a58;
+.sos .wg.game img {
+  width: 100%;
+  aspect-ratio: 16/8;
+  object-fit: cover;
 }
-.sos .wg.game svg {
-  width: 58px;
-  height: 88px;
-  flex: none;
+.sos .wg.game span {
+  display: block;
+  padding: 12px 16px 14px;
 }
 /* phone home */
 .sos.phone #home {
@@ -759,7 +776,7 @@ html.sos-page,
   background: var(--navy);
   color: var(--cream);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--t-1);
   line-height: 1.3;
   transform: translateX(calc(-50% + var(--sh, 0px)));
   opacity: 0;
@@ -811,7 +828,7 @@ html.sos-page,
 }
 .sos .app > header h2 {
   flex: 1;
-  font: 700 19px/1 var(--display);
+  font: 700 var(--t-3) / 1 var(--display);
 }
 .sos .app > header button {
   width: 44px;
@@ -840,7 +857,7 @@ html.sos-page,
   padding: calc(var(--top) + var(--sat)) 10px 6px 18px;
 }
 .sos.phone .app > header h2 {
-  font-size: 28px;
+  font-size: var(--t-6);
 }
 .sos.phone .app > header .wb {
   display: none;
@@ -1066,7 +1083,7 @@ html.sos-page,
 .sos .nt small {
   display: block;
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--t-1);
   color: var(--muted);
 }
 .sos #note {
@@ -1117,7 +1134,7 @@ html.sos-page,
   padding: 0 20px;
   border: 0;
   background: none;
-  font: 600 19px var(--body);
+  font: 600 var(--t-3) var(--body);
   outline: none;
   color: var(--ink);
 }
@@ -1219,7 +1236,7 @@ html.sos-page,
 }
 .sos #lock .d {
   margin-top: 10px;
-  font-size: 19px;
+  font-size: var(--t-3);
   font-weight: 600;
 }
 .sos #lock .f {
@@ -1302,7 +1319,7 @@ html.sos-page,
   will-change: transform;
 }
 .sos .hero h3 {
-  font: 700 32px/1.05 var(--display);
+  font: 700 var(--t-6) / 1.05 var(--display);
 }
 .sos .hero p {
   margin-top: 10px;
@@ -1378,7 +1395,7 @@ html.sos-page,
 .sos .cards small {
   display: block;
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--t-1);
   color: var(--muted);
   margin-top: 2px;
 }
@@ -1399,7 +1416,7 @@ html.sos-page,
   padding: 18px 18px 0;
 }
 .sos .det h2 {
-  font: 700 28px/1.1 var(--display);
+  font: 700 var(--t-6) / 1.1 var(--display);
 }
 .sos .det p {
   margin-top: 10px;
@@ -1468,7 +1485,7 @@ html.sos-page,
   padding-bottom: calc(26px + var(--sab));
 }
 .sos #sinfo b {
-  font-size: 18px;
+  font-size: var(--t-3);
 }
 .sos #sinfo button {
   padding: 4px 0;
@@ -1570,7 +1587,7 @@ html.sos-page,
   color: #1d2033;
   text-decoration: none;
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--t-3);
   line-height: 1.15;
   transition: transform 0.2s;
   overflow-wrap: anywhere;
@@ -1587,7 +1604,7 @@ html.sos-page,
 }
 .sos .tiles small {
   display: block;
-  font-size: 14px;
+  font-size: var(--t-1);
   font-weight: 500;
   margin-top: 3px;
 }
@@ -1596,7 +1613,7 @@ html.sos-page,
   padding: 14px 16px;
   background: #1d2033;
   color: var(--cream);
-  font: 400 15px/1.55 var(--mono);
+  font: 400 var(--t-2) / 1.55 var(--mono);
   overflow-wrap: anywhere;
 }
 .sos .term pre {
@@ -1623,7 +1640,7 @@ html.sos-page,
   border: 0;
   background: none;
   color: inherit;
-  font: 400 16px var(--mono);
+  font: 400 var(--t-2) var(--mono);
   outline: none;
   caret-color: var(--amber);
 }
@@ -1651,7 +1668,7 @@ html.sos-page,
   overflow: hidden;
   background: var(--soft);
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--t-3);
   transition: transform 0.2s;
 }
 .sos .arc .pick button:hover {
@@ -1700,7 +1717,7 @@ html.sos-page,
   padding: 6px 14px;
 }
 .sos .set h3 {
-  font: 700 19px/1.2 var(--display);
+  font: 700 var(--t-3) / 1.2 var(--display);
   margin: 22px 0 10px;
 }
 .sos .set h3:first-child {
@@ -1796,7 +1813,7 @@ html.sos-page,
     padding-right: 130px;
   }
   .sos.phone .app > header h2 {
-    font-size: 20px;
+    font-size: var(--t-4);
   }
   .sos .tg {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2072,11 +2089,11 @@ html.sos-page,
   stroke-linejoin: round;
 }
 .sos .lan .ss1 {
-  stroke: #a8324a;
+  stroke: var(--navy);
   stroke-width: 17;
 }
 .sos .lan .ss0 {
-  stroke: #ffc0b3;
+  stroke: var(--accent-fill);
   stroke-width: 2;
   stroke-dasharray: 7 6;
 }
@@ -2169,17 +2186,17 @@ html.sos-page,
 }
 .sos .f3 b {
   display: block;
-  font: 700 18px/1.1 var(--display);
+  font: 700 var(--t-3) / 1.1 var(--display);
 }
 .sos .f3 small {
   display: block;
   margin-top: 3px;
-  font-size: 14px;
+  font-size: var(--t-1);
   line-height: 1.15;
 }
 .sos .b3 {
   transform: rotateY(180deg);
-  background: #ffc0b3;
+  background: var(--accent-soft);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2375,7 +2392,7 @@ html.sos-page,
 .sos .posts small {
   display: block;
   margin-top: 4px;
-  font-size: 14px;
+  font-size: var(--t-1);
   font-weight: 500;
   color: var(--muted);
 }
@@ -2385,16 +2402,16 @@ html.sos-page,
 }
 .sos .det .meta {
   color: var(--muted);
-  font-size: 15px;
+  font-size: var(--t-2);
 }
 .sos .post {
   margin-top: 20px;
-  font-size: 17px;
+  font-size: var(--t-3);
   line-height: 1.65;
 }
 .sos .post h2 {
   margin: 34px 0 10px;
-  font: 700 22px/1.2 var(--display);
+  font: 700 var(--t-4) / 1.2 var(--display);
 }
 .sos .post p,
 .sos .post ul,
@@ -2451,4 +2468,681 @@ html.sos-page,
   97.5% {
     transform: scaleY(0.08);
   }
+}
+
+/* ==========================================================================
+   Layout: 12 columns, one type scale, one accent
+   ========================================================================== */
+.sos .g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.sos .g12 > * {
+  grid-column: 1 / -1;
+}
+.sos h2,
+.sos h3 {
+  letter-spacing: -0.015em;
+}
+
+/* ---------- hero ---------- */
+.sos #gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.sos.relief #gl {
+  opacity: 1;
+}
+.sos.relief #pool {
+  opacity: 0.55;
+}
+.sos.relief #grain {
+  opacity: 0.06;
+}
+.sos .intro {
+  color: var(--on-wall);
+}
+.sos .intro h2 {
+  font: 700 var(--t-8) / 0.92 var(--display);
+  letter-spacing: -0.035em;
+}
+.sos .intro p {
+  font-weight: 600;
+}
+.sos.desk #home {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  inset: calc(var(--top) + 20px) 24px 104px;
+}
+.sos.desk .intro {
+  grid-column: 1 / span 5;
+  align-self: center;
+  padding-left: clamp(0px, 3vw, 48px);
+}
+.sos.desk .intro p {
+  margin-top: 20px;
+  max-width: 34ch;
+  font-size: var(--t-3);
+  line-height: 1.45;
+}
+.sos.desk .intro .p-acts {
+  margin-top: 26px;
+  pointer-events: auto;
+}
+.sos.desk .intro .p-btn {
+  min-height: 50px;
+  padding: 10px 22px;
+  text-decoration: none;
+  --bar-bg: var(--panel);
+  --bar-ink: var(--ink);
+  box-shadow:
+    0 1px 0 #ffffff59 inset,
+    0 2px 3px rgb(var(--sh) / 0.3),
+    0 10px 22px rgb(var(--sh) / 0.22);
+}
+.sos.desk .intro .p-btn.main {
+  --bar-bg: var(--accent);
+  --bar-ink: var(--on-accent);
+}
+@media (max-width: 1000px) {
+  .sos.desk .intro {
+    grid-column: 1 / span 8;
+    align-self: start;
+    padding-top: 7vh;
+  }
+}
+@media (max-height: 620px) {
+  .sos.desk .intro p {
+    margin-top: 12px;
+    font-size: var(--t-2);
+  }
+}
+.sos.phone .intro h2 {
+  font-size: var(--t-7);
+}
+.sos.phone .intro p {
+  margin-top: 6px;
+  font-size: var(--t-2);
+  line-height: 1.3;
+}
+.sos.phone .intro {
+  padding: 6px 4px 0;
+}
+.sos.phone .two .wg.sq {
+  aspect-ratio: 1.18;
+}
+@media (max-height: 640px) and (max-width: 760px) {
+  .sos.phone .pg {
+    gap: 12px;
+  }
+  .sos.phone .intro h2 {
+    font-size: var(--t-6);
+  }
+  .sos.phone .two .wg.sq {
+    aspect-ratio: 1.7;
+  }
+  .sos.phone .grid .gl {
+    width: 52px;
+    height: 52px;
+  }
+  .sos.phone .grid {
+    gap: 10px 4px;
+  }
+}
+@media (max-height: 480px) {
+  .sos.phone .pg > .intro {
+    grid-column: 1;
+    padding: 0;
+  }
+  .sos.phone .pg > .intro h2 {
+    font-size: var(--t-6);
+  }
+  .sos.phone .pg > .two {
+    grid-column: 1;
+  }
+  .sos.phone .pg > .grid {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .sos.phone .two .wg.sq {
+    aspect-ratio: 1.12;
+  }
+  .sos.phone .pg {
+    gap: 10px 24px;
+  }
+}
+
+/* ---------- icons: one material, one accent ---------- */
+.sos .gl {
+  background-color: #fbf6ec;
+  background-image: linear-gradient(var(--la), #fff, #fff0 46%, #0000 58%, #0000001f);
+  border-radius: 30%;
+}
+.sos[data-theme="dark"] .gl {
+  background-color: #efe6d6;
+}
+.sos .gl svg.i {
+  position: relative;
+  fill: var(--accent-fill);
+  stroke-width: 1.9;
+  filter: drop-shadow(calc(var(--sx) * 1px) calc(var(--sy) * 1.6px) 0.8px rgb(var(--sh) / 0.4));
+  transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.sos.phone #home .ic .lb,
+.sos.desk #home .ic .lb {
+  text-shadow: 0 1px 5px color-mix(in srgb, var(--w1) 80%, transparent);
+}
+.sos[data-theme="dark"] #home .ic .lb,
+.sos[data-theme="dark"] .intro {
+  text-shadow:
+    0 1px 2px #0009,
+    0 1px 10px #0007;
+}
+@media (hover: hover) {
+  .sos .ic:hover .gl svg.i {
+    transform: translateY(-2px) scale(1.09) rotate(-4deg);
+  }
+  .sos .gl::before,
+  .sos .p-btn::before,
+  .sos .tiles a::before,
+  .sos .pick button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle 90px at var(--mx, 50%) var(--my, 50%), #ffffff59, #fff0);
+    transition: opacity 0.25s;
+  }
+  .sos .gl:hover::before,
+  .sos .p-btn:hover::before,
+  .sos .tiles a:hover::before,
+  .sos .pick button:hover::before {
+    opacity: 1;
+  }
+}
+.sos .p-btn {
+  position: relative;
+}
+.sos #closeall,
+.sos #undo {
+  position: absolute;
+}
+.sos .app > .cover {
+  background: var(--soft);
+}
+.sos .cover .gl {
+  width: 104px;
+  height: 104px;
+}
+.sos .cover .gl svg.i {
+  width: 54px;
+  height: 54px;
+}
+.sos #dock .ic.run .gl {
+  background-color: #fff;
+}
+
+/* ---------- app frame: title shrinks as you read ---------- */
+.sos.phone .app > header h2 {
+  font-size: calc(var(--t-6) - var(--sc, 0) * 0.85rem);
+}
+.sos .app > header {
+  position: relative;
+  z-index: 4;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) calc(var(--sc, 0) * 100%), transparent);
+}
+.sos.ingame #top,
+.sos.ingame #homebar i {
+  color: #fff6e2;
+}
+.sos.ingame #homebar i {
+  background: #fff6e2;
+}
+.sos.ingame.shade #top {
+  color: var(--ink);
+}
+.sos.phone .app.play > header {
+  display: none;
+}
+.sos.phone .app.play .bd {
+  padding: 0;
+  background: #1d2033;
+}
+
+/* ---------- about ---------- */
+.sos .hero {
+  align-items: start;
+}
+.sos .hero .ph,
+.sos .hero .lan {
+  width: auto;
+}
+.sos .hero .ph {
+  border: 0;
+  max-width: 220px;
+  box-shadow:
+    0 2px 3px rgb(var(--sh) / 0.25),
+    0 14px 28px rgb(var(--sh) / 0.22);
+}
+.sos .hero h3 {
+  font: 700 var(--t-7) / 1 var(--display);
+  letter-spacing: -0.03em;
+}
+.sos .hero .lead {
+  margin-top: 14px;
+  font-size: var(--t-3);
+  line-height: 1.45;
+}
+.sos .hero p:not(.lead) {
+  max-width: 60ch;
+}
+.sos .stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 8px 0 0;
+  padding: 18px 0;
+  border-block: 1px solid var(--line);
+}
+.sos .stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.sos .stats dd {
+  margin: 0;
+  font: 700 var(--t-7) / 1 var(--display);
+  letter-spacing: -0.03em;
+}
+.sos .stats dt {
+  margin-top: 6px;
+  font-size: var(--t-1);
+  line-height: 1.25;
+  color: var(--muted);
+}
+.sos .does {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px var(--gap);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sos .does b {
+  display: block;
+  font-size: var(--t-3);
+}
+.sos .does li {
+  color: var(--muted);
+}
+.sos .does b {
+  color: var(--ink);
+}
+@container (min-width: 520px) {
+  .sos .hero {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .sos .hero > .ph,
+  .sos .hero > .lan {
+    grid-column: span 4;
+    width: auto;
+  }
+  .sos .hero > .who {
+    grid-column: span 8;
+  }
+}
+
+/* ---------- projects ---------- */
+.sos .cards.g12 {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px 16px;
+  padding: 6px 18px 28px;
+}
+.sos .cards > li {
+  grid-column: span 6;
+}
+.sos .cards .fr {
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: 10px;
+  box-shadow:
+    0 2px 3px rgb(var(--sh) / 0.22),
+    0 9px 18px rgb(var(--sh) / 0.18);
+  transition:
+    box-shadow 0.3s,
+    transform 0.3s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.sos .cards .fr img {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transform: translateY(var(--dy, 0%)) scale(1.16);
+  transition: scale 0.5s cubic-bezier(0.2, 1, 0.3, 1);
+}
+.sos .cards button:hover .fr {
+  transform: translateY(-4px);
+  box-shadow:
+    0 3px 5px rgb(var(--sh) / 0.22),
+    0 18px 32px rgb(var(--sh) / 0.26);
+}
+.sos .cards button:hover img {
+  transform: translateY(var(--dy, 0%)) scale(1.16);
+  scale: 1.05;
+}
+.sos .cards button:active .fr {
+  transform: scale(0.97);
+}
+.sos .cards button:active img {
+  transform: translateY(var(--dy, 0%)) scale(1.16);
+}
+.sos .cards .ct {
+  display: block;
+}
+.sos .cards .ds {
+  display: none;
+}
+.sos .cards .first {
+  grid-column: 1 / -1;
+}
+.sos .cards .first .ct {
+  font: 700 var(--t-5) / 1.1 var(--display);
+  letter-spacing: -0.015em;
+}
+.sos .cards .first small {
+  font: 500 var(--t-1) / 1.45 var(--body);
+  letter-spacing: 0;
+}
+.sos .cards .first .fr img {
+  aspect-ratio: 16/10;
+}
+@container (min-width: 600px) {
+  .sos .cards > li {
+    grid-column: span 4;
+  }
+  .sos .cards .first button {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: 22px;
+    align-items: center;
+  }
+  .sos .cards .first .fr {
+    margin: 0;
+  }
+  .sos .cards .first .ds {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+    margin-top: 10px;
+    font-size: var(--t-2);
+  }
+}
+.sos .det .imw {
+  overflow: hidden;
+}
+.sos .det .im {
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.sos .det h2 {
+  font-size: var(--t-6);
+}
+.sos .det .prog {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: block;
+  height: 4px;
+  margin-bottom: -4px;
+  background: var(--accent-fill);
+  transform: scaleX(var(--pr, 0));
+  transform-origin: 0 50%;
+}
+
+/* ---------- blog: newest first and largest ---------- */
+.sos .posts > li:first-child a {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  font: 700 var(--t-5) / 1.15 var(--display);
+  letter-spacing: -0.015em;
+}
+.sos .posts > li:first-child img {
+  width: 100%;
+  aspect-ratio: 16/7;
+  border-radius: 16px;
+}
+.sos .posts > li:first-child small {
+  font: 500 var(--t-1) / 1.4 var(--body);
+  letter-spacing: 0;
+}
+.sos .posts a:hover img {
+  translate: 0 -2px;
+}
+.sos .posts img {
+  transition: translate 0.25s;
+}
+
+/* ---------- contact ---------- */
+.sos .tiles.g12 {
+  gap: 14px;
+}
+.sos .tiles.g12 > a {
+  position: relative;
+  overflow: hidden;
+  grid-column: span 4;
+  background: var(--soft);
+  color: var(--ink);
+}
+.sos .tiles.g12 > a:first-child {
+  grid-column: 1 / -1;
+  min-height: 150px;
+  background: var(--accent-fill);
+  color: #1d2033;
+  font: 700 var(--t-6) / 1.05 var(--display);
+}
+.sos .tiles.g12 > a:first-child small {
+  font: 600 var(--t-2) / 1.3 var(--body);
+}
+.sos .tiles.g12 > a:last-of-type {
+  grid-column: span 4;
+}
+.sos .tiles a svg.i {
+  transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.sos .tiles a:hover svg.i {
+  transform: translate(3px, -3px) scale(1.12);
+}
+@container (max-width: 430px) {
+  .sos .tiles.g12 > a:not(:first-child) {
+    grid-column: span 6;
+  }
+  .sos .tiles.g12 > a:last-of-type {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- arcade shelf ---------- */
+.sos .arc .pick {
+  gap: var(--gap);
+}
+.sos .arc .pick button {
+  position: relative;
+  text-align: left;
+  font: 700 var(--t-5) / 1.1 var(--display);
+}
+.sos .arc .pick button:hover {
+  transform: translateY(-4px);
+}
+.sos .arc .pick button:active {
+  transform: scale(0.98);
+}
+.sos .arc .pick button > span {
+  display: block;
+  padding: 0 18px 4px;
+}
+.sos .arc .pick small {
+  display: block;
+  margin-top: 4px;
+  font: 500 var(--t-2) / 1.35 var(--body);
+  color: var(--muted);
+}
+.sos .arc .rhost {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sos .arc .wait {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: #1d2033;
+  color: #fff6e2;
+  font-weight: 600;
+}
+
+/* ---------- doodle ---------- */
+.sos .draw .sheet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+}
+.sos .draw canvas {
+  height: 100%;
+}
+@media (hover: hover) {
+  .sos .draw canvas {
+    cursor: none;
+  }
+}
+.sos .draw .ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1.5px #1d2033,
+    0 0 0 3px #fff9;
+}
+.sos .draw .ring.er {
+  background: #fdfaf4b0;
+}
+.sos .draw .tl {
+  gap: 8px 14px;
+  padding: 10px 14px;
+}
+.sos .draw .gp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sos .draw .tb,
+.sos .draw .sz {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-weight: 700;
+  transition:
+    background 0.2s,
+    transform 0.12s;
+}
+.sos .draw .sz {
+  padding: 0;
+}
+.sos .draw .sz i {
+  border-radius: 50%;
+  background: currentColor;
+}
+.sos .draw .tb:hover,
+.sos .draw .sz:hover,
+.sos .draw .sz[aria-pressed="true"] {
+  background: var(--soft);
+}
+.sos .draw .tb:active,
+.sos .draw .sw:active {
+  transform: scale(0.92);
+}
+.sos .draw .tb[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.sos .draw .tb:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.sos .draw .p-btn {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .sos .draw .tl {
+    gap: 6px 8px;
+    padding: 8px 12px;
+  }
+  .sos .draw .sw {
+    width: 40px;
+    height: 40px;
+  }
+  .sos .draw .gp {
+    gap: 2px;
+  }
+  .sos .draw .sw + .sw {
+    margin-left: 4px;
+  }
+  .sos .draw .p-btn {
+    padding: 6px 10px;
+    font-size: var(--t-1);
+  }
+}
+
+/* ---------- small and short phones ---------- */
+@media (max-height: 480px) {
+  .sos.phone .app > header h2 {
+    margin-left: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .sos.phone .wg.proj b {
+    padding: 4px 8px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+  }
+}
+/* the gesture hint never sits on top of a game's controls */
+.sos.ingame #note.low {
+  display: none;
+}
+
+/* ---------- smoothness ---------- */
+/* the drawn wall is fully covered once the 3D one has faded in, so it stops being painted */
+.sos.relief #wall {
+  visibility: hidden;
+  transition: visibility 0s 0.8s;
+}
+/* windows keep one picture while they zoom and move, instead of being repainted at every size */
+.sos .app {
+  will-change: transform;
 }

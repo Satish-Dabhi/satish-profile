@@ -1,10 +1,9 @@
-import { componentTagger } from 'lovable-tagger';
 import { defineConfig } from 'vite';
 import path from 'path';
 import react from '@vitejs/plugin-react-swc';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   base: '/satish-profile/',
   server: {
     host: "::",
@@ -12,7 +11,6 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === 'development' && componentTagger(),
     viteStaticCopy({
       targets: [
         {
@@ -25,10 +23,10 @@ export default defineConfig(({ mode }) => ({
         reloadPageOnChange: true, // ✅ fixed typo here
       },
     }),
-  ].filter(Boolean),
+  ],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
-}));
+});

@@ -1,13 +1,13 @@
-import aiChatAudioAssistantImage from "@/images/projects/ai-chat-audio-assistant-app.jpg";
-import developerPortfolioImage from "@/images/projects/developer-portfolio-site.jpg";
-import enterpriseCmsImage from "@/images/projects/enterprise-cms-portal.jpg";
-import hospitalAdminImage from "@/images/projects/hospital-admin-portal.jpg";
-import medicalDocImage from "@/images/projects/medical-doc-app.jpg";
-import memoryCardFlipGameImage from "@/images/projects/memory-card-flip-game.jpg";
-import modernPortFolioImage from "@/images/projects/modern-portfolio-website.jpg";
-import realEstateImage from "@/images/projects/real-estate.jpg";
-import recipeGuruImage from "@/images/projects/recipe-guru-cooking-app.jpg";
-import smartSchoolImage from "@/images/projects/smart-school-app.jpg";
+import aiChatAudioAssistantImage from "@/os/img/projects/ai-chat-audio-assistant-app.jpg";
+import developerPortfolioImage from "@/os/img/projects/developer-portfolio-site.jpg";
+import enterpriseCmsImage from "@/os/img/projects/enterprise-cms-portal.jpg";
+import hospitalAdminImage from "@/os/img/projects/hospital-admin-portal.jpg";
+import medicalDocImage from "@/os/img/projects/medical-doc-app.jpg";
+import memoryCardFlipGameImage from "@/os/img/projects/memory-card-flip-game.jpg";
+import modernPortFolioImage from "@/os/img/projects/modern-portfolio-website.jpg";
+import realEstateImage from "@/os/img/projects/real-estate.jpg";
+import recipeGuruImage from "@/os/img/projects/recipe-guru-cooking-app.jpg";
+import smartSchoolImage from "@/os/img/projects/smart-school-app.jpg";
 
 export const PROJECTS_DATA = [
   {
