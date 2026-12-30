@@ -18,13 +18,14 @@ function open(html, label, onClose) {
       if (e.target === dlg || e.target.closest('.p-x')) return dlg.close();
       const p = e.target.closest('[data-project]'); if (p) project(+p.dataset.project, closeCb);
     });
-    dlg.addEventListener('close', () => { const c = closeCb; closeCb = null; c && c(); });
+    dlg.addEventListener('close', () => { const c = closeCb; closeCb = null; c && c(); os.os.settle(); });
   }
   closeCb = onClose || null;
   dlg.setAttribute('aria-label', label);
   dlg.innerHTML = `<button class="p-x" aria-label="Close">${X}</button>` + html;
   if (!dlg.open) { dlg.showModal(); dlg.focus(); if (window.gsap && !reduce) gsap.fromTo(dlg, {y: 40}, {y: 0, duration: .45, ease: 'expo.out', clearProps: 'transform'}); }
   dlg.scrollTop = 0;
+  os.os.settle();
 }
 const links = p => {
   const own = p.github !== D.social.github;
