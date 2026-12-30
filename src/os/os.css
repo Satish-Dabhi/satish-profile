@@ -2920,6 +2920,13 @@ html.sos-page,
 .sos .det h2 {
   font-size: var(--t-6);
 }
+.sos .det .tx > h3 {
+  margin-top: 28px;
+  font: 700 var(--t-4) / 1.25 var(--display);
+}
+.sos .det .tx > h3 + p {
+  margin-top: 6px;
+}
 .sos .det .prog {
   position: sticky;
   top: 0;

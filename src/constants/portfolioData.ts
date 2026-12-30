@@ -27,6 +27,13 @@ export const SEO_DATA = {
   url: "https://satish-dabhi.github.io/satish-profile/",
 };
 
+/**
+ * Visitor counts, using a free GoatCounter account (https://www.goatcounter.com, no cookies).
+ * Put the account's code here: for https://example.goatcounter.com it is "example".
+ * While this is empty, nothing is counted or sent.
+ */
+export const STATS_CODE = "";
+
 export const ABOUT_DATA = {
   intro: [
     "As an accomplished developer in the JavaScript ecosystem, Myself Satish Dabhi, passionate about building cutting-edge mobile and web applications. With deep experience in the MERN stack—particularly React, React Native, and Liferay frontend development — I create effective and scalable solutions that are both intuitive and maintainable.",

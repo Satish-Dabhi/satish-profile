@@ -4,7 +4,7 @@
  */
 import { BLOG_DATA } from "@/constants/blogData";
 import { ABOUT_DATA, PERSONAL_INFO, PROJECT_CATEGORIES, SOCIAL_LINKS } from "@/constants/portfolioData";
-import { PROJECTS_DATA } from "@/constants/projctsData";
+import { type Project, PROJECTS_DATA } from "@/constants/projctsData";
 
 import avatar from "./img/satish.jpg";
 
@@ -24,7 +24,7 @@ export const content = {
   blogs: BLOG_DATA,
 };
 
-export type Project = (typeof content.projects)[number];
+export type { Project };
 export type Post = (typeof content.blogs)[number];
 
 export const EXTERNAL = 'target="_blank" rel="noopener noreferrer"';
@@ -51,15 +51,17 @@ const chips = (items: string[]) => `<ul class="p-chips">${items.map((t) => `<li>
 
 function projectLinks(p: Project) {
   const hasRepo = p.github !== SOCIAL_LINKS.github;
-  const demo =
-    p.demo !== "#"
-      ? `<a class="p-btn main" href="${esc(p.demo)}" ${EXTERNAL}>${/play\.google/.test(p.demo) ? "Open on Google Play" : "Open the project"}</a>`
-      : "";
-  return `<div class="p-acts">${demo}<a class="p-btn line" href="${esc(p.github)}" ${EXTERNAL}>${hasRepo ? "View the code" : "GitHub profile"}</a></div>`;
+  const demo = p.demo
+    ? `<a class="p-btn main" href="${esc(p.demo)}" ${EXTERNAL}>${/play\.google/.test(p.demo) ? "Open on Google Play" : "Open the project"}</a>`
+    : "";
+  const code = p.github
+    ? `<a class="p-btn line" href="${esc(p.github)}" ${EXTERNAL}>${hasRepo ? "View the code" : "GitHub profile"}</a>`
+    : "";
+  return demo || code ? `<div class="p-acts">${demo}${code}</div>` : "";
 }
 
 export const projectHTML = (p: Project) =>
-  `<h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${chips(p.technologies)}${projectLinks(p)}`;
+  `<h2>${esc(p.title)}</h2><p>${esc(p.description)}</p>${chips(p.technologies)}${projectLinks(p)}${(p.story ?? []).map((s) => `<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>`).join("")}`;
 
 export const postHTML = (b: Post) =>
   `<h2>${esc(b.title)}</h2><p class="meta">${formatDate(b.date)}, ${esc(b.readTime)}</p><div class="post">${b.content}</div>`;

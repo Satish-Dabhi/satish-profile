@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import path from 'path';
 import react from '@vitejs/plugin-react-swc';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { pages } from './scripts/pages';
 
 export default defineConfig({
   base: '/satish-profile/',
@@ -23,6 +24,7 @@ export default defineConfig({
         reloadPageOnChange: true, // ✅ fixed typo here
       },
     }),
+    pages(),
   ],
   resolve: {
     alias: {
